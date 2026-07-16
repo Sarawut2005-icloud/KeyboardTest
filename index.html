@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="th" data-theme="dark" data-theme-set="laser" data-profile="cherry" data-view="3d">
+<html lang="th" data-theme="dark" data-theme-set="laser" data-profile="cherry" data-view="3d" data-layout="60" data-legend="dual" data-lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KeyboardTest.me - Ultimate 3D/2D Masterpiece Studio</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;800&family=Sarabun:wght@400;600;800&display=swap');
 
         /* -------------------------------------------------------------------------- */
         /*                         DYNAMIC KEYCAP PROFILES                            */
@@ -306,7 +306,7 @@
         body {
             background: var(--bg-dark);
             color: var(--text-main);
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -320,19 +320,55 @@
         [data-theme="light"] body { background: var(--bg-light); }
 
         /* App Layout Containers */
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1600px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
         .studio-header { 
             font-family: 'Orbitron', sans-serif; 
             font-weight: 900; 
-            font-size: 1.4rem; 
+            font-size: 1.6rem; 
             letter-spacing: 3px; 
             color: var(--text-main); 
-            margin-bottom: 25px; 
             text-transform: uppercase; 
-            text-align: center;
+            text-align: left;
         }
         .studio-header span { color: var(--key-text); }
 
-        .control-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 25px; z-index: 100; width: 100%; max-width: 1600px; }
+        /* Responsive Navbar Buttons */
+        .hamburger-btn {
+            display: none;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1100;
+            transition: all 0.2s ease;
+        }
+        .hamburger-btn:hover {
+            border-color: var(--key-text);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        .control-bar { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            justify-content: center; 
+            margin-bottom: 25px; 
+            z-index: 100; 
+            width: 100%; 
+            max-width: 1600px; 
+        }
         .ctrl-btn, .ctrl-select {
             background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-main);
             padding: 12px 20px; border-radius: 12px; font-family: 'Plus Jakarta Sans', sans-serif;
@@ -341,20 +377,14 @@
         .ctrl-btn:hover, .ctrl-select:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); border-color: var(--key-text); }
         .ctrl-btn.active { background: var(--key-text); color: #000; border-color: var(--key-text); }
 
-        /* Main Workspace Grid - Fully Responsive Breakpoint */
+        /* Main Workspace Grid */
         .workspace { 
             display: grid; 
-            grid-template-columns: 1fr 320px; 
+            grid-template-columns: 1fr 340px; 
             gap: 25px; 
             width: 100%; 
             max-width: 1600px; 
             z-index: 10; 
-        }
-        
-        @media (max-width: 1200px) {
-            .workspace {
-                grid-template-columns: 1fr;
-            }
         }
 
         /* Left Console: Metrics & Keyboard Container Setup */
@@ -367,12 +397,12 @@
         .metric-card p { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--key-text); }
         .metric-card.alert p { color: #ff0055; }
 
-        /* Diagnostics Diagnostic Control Center */
+        /* Diagnostics Control Center */
         .diag-panel { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
         .diag-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; }
         .diag-title { font-size: 0.9rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
         .diag-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; min-height: 80px; }
-        .diag-subbox { background: rgba(0,0,0,0.2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: center; }
+        .diag-subbox { background: rgba(0,0,0,0.2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: center; transition: background 0.2s ease; }
         .diag-subbox span { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
         .diag-subbox div { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; }
 
@@ -391,29 +421,47 @@
         }
         .kbd-wrapper { transform-style: preserve-3d; transition: transform 0.1s ease-out; display: flex; justify-content: center; align-items: center; width: 100%; }
         
-        /* 3D Structural Volumetric Fluid Case */
+        /* 3D Case */
         .keyboard {
-            --key-sz: min(52px, 5.4cqw); /* Fluid sizing engine based on workspace container width */
+            --key-sz: min(44px, 3.2cqw); 
             background: var(--case-bg); 
-            padding: calc(var(--key-sz) * 0.4); 
-            border-radius: calc(var(--key-sz) * 0.5); 
+            padding: calc(var(--key-sz) * 0.45); 
+            border-radius: calc(var(--key-sz) * 0.35); 
             border: 1px solid var(--case-border);
             box-shadow: 0 40px 80px rgba(0,0,0,0.5), inset 0 2px 2px rgba(255,255,255,0.1);
             display: flex; 
-            gap: calc(var(--key-sz) * 0.15); 
+            gap: calc(var(--key-sz) * 0.25); 
             transform-style: preserve-3d;
+            margin: 0 auto;
+            width: max-content;
         }
 
-        .matrix-alpha { display: flex; flex-direction: column; gap: calc(var(--key-sz) * 0.15); transform-style: preserve-3d; width: 100%; }
-        .row { display: flex; gap: calc(var(--key-sz) * 0.15); justify-content: center; transform-style: preserve-3d; width: 100%; }
+        /* Modular Clusters Support Grid with physical mechanical gaps */
+        .keyboard-cluster { display: flex; gap: calc(var(--key-sz) * 0.25); transform-style: preserve-3d; }
+        .matrix-alpha { display: flex; flex-direction: column; gap: calc(var(--key-sz) * 0.15); transform-style: preserve-3d; }
+        .matrix-nav { display: flex; flex-direction: column; gap: calc(var(--key-sz) * 0.15); transform-style: preserve-3d; margin-left: calc(var(--key-sz) * 0.4); }
+        
+        /* 100% Numpad CSS Grid Implementation */
+        .matrix-numpad { 
+            display: grid !important;
+            grid-template-columns: repeat(4, var(--key-sz));
+            grid-gap: calc(var(--key-sz) * 0.15);
+            transform-style: preserve-3d;
+            margin-left: calc(var(--key-sz) * 0.4);
+        }
+        .matrix-numpad .row {
+            display: contents !important; 
+        }
+        
+        .row { display: flex; gap: calc(var(--key-sz) * 0.15); justify-content: flex-start; transform-style: preserve-3d; }
         
         /* Responsive 3D Keycap Object Matrix */
         .key {
             background: var(--key-bg); border: 1px solid var(--key-border); 
             border-radius: calc(var(--key-sz) * var(--key-radius, 0.18));
             min-width: var(--key-sz); height: var(--key-sz); 
-            display: flex; align-items: flex-start; 
-            padding: calc(var(--key-sz) * 0.1) calc(var(--key-sz) * 0.15);
+            display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; 
+            padding: calc(var(--key-sz) * 0.10) calc(var(--key-sz) * 0.12);
             font-size: calc(var(--key-sz) * var(--font-size-mult, 0.24)); 
             font-weight: 800; color: var(--key-text); position: relative; transform-style: preserve-3d;
             transform: translateZ(calc(var(--key-sz) * var(--key-h-offset, 0.35)));
@@ -426,28 +474,49 @@
                 0 calc(var(--key-sz) * 0.12 * var(--depth-mult, 1)) 0 var(--key-depth),
                 0 calc(var(--key-sz) * 0.15 * var(--depth-mult, 1)) calc(var(--key-sz) * 0.2 * var(--depth-mult, 1)) rgba(0, 0, 0, 0.4);
             transition: transform 0.06s ease, box-shadow 0.06s ease;
+            cursor: pointer;
         }
+
+        /* Multilingual Character Display Engine */
+        .key .legend-en { display: block; order: 1; text-align: left; width: 100%; }
+        .key .legend-th { display: block; order: 2; font-size: 0.85em; opacity: 0.85; color: currentColor; align-self: flex-end; width: 100%; text-align: right; font-family: 'Sarabun', sans-serif; }
+        
+        [data-legend="en"] .key .legend-th { display: none; }
+        [data-legend="th"] .key .legend-en { display: none; }
+        [data-legend="th"] .key .legend-th { text-align: left; align-self: flex-start; }
+
         .key.active {
-            transform: translateZ(calc(var(--key-sz) * 0.04));
-            box-shadow: 0 calc(var(--key-sz) * 0.02) 0 var(--key-depth), var(--key-active-glow);
-            background: var(--key-active-bg); color: #fff !important;
+            transform: translateZ(calc(var(--key-sz) * 0.04)) !important;
+            box-shadow: 0 calc(var(--key-sz) * 0.02) 0 var(--key-depth), var(--key-active-glow) !important;
+            background: var(--key-active-bg) !important; color: #fff !important;
         }
-        .key.tested { filter: drop-shadow(0 0 1px var(--key-text)); border-color: rgba(255,255,255,0.1); }
+        .key.tested { filter: drop-shadow(0 0 2px var(--key-text)); border-color: rgba(255,255,255,0.4); }
         .key.modifier { background: var(--modifier-bg); color: var(--modifier-text); }
 
         /* Proportional Sizing Matrix */
-        .key.backspace { min-width: calc(var(--key-sz) * 2.15); } 
-        .key.tab { min-width: calc(var(--key-sz) * 1.57); } 
-        .key.caps { min-width: calc(var(--key-sz) * 1.88); }
-        .key.enter { min-width: calc(var(--key-sz) * 2.3); } 
-        .key.shift-l { min-width: calc(var(--key-sz) * 2.5); } 
-        .key.shift-r { min-width: calc(var(--key-sz) * 2.7); }
-        .key.ctrl, .key.alt, .key.win, .key.menu { min-width: calc(var(--key-sz) * 1.27); } 
-        .key.space { min-width: calc(var(--key-sz) * 6.35); }
+        .key.backspace { min-width: calc(var(--key-sz) * 2.0); } 
+        .key.tab { min-width: calc(var(--key-sz) * 1.5); } 
+        .key.caps { min-width: calc(var(--key-sz) * 1.75); }
+        .key.enter { min-width: calc(var(--key-sz) * 2.25); } 
+        .key.shift-l { min-width: calc(var(--key-sz) * 2.25); } 
+        .key.shift-r { min-width: calc(var(--key-sz) * 2.75); }
+        .key.ctrl, .key.alt, .key.win, .key.menu { min-width: calc(var(--key-sz) * 1.25); } 
+        .key.space { min-width: calc(var(--key-sz) * 6.25); }
+        
+        /* Iso/Special Dimension Overrides for TKL & Fullsize Layouts */
+        .key.w-125 { min-width: calc(var(--key-sz) * 1.25); }
+        .key.w-15 { min-width: calc(var(--key-sz) * 1.5); }
+        .key.w-175 { min-width: calc(var(--key-sz) * 1.75); }
+        .key.w-20 { min-width: calc(var(--key-sz) * 2.0); }
+        .key.w-225 { min-width: calc(var(--key-sz) * 2.25); }
+        .key.w-275 { min-width: calc(var(--key-sz) * 2.75); }
+        .key.h-20 { height: calc(var(--key-sz) * 2.15); grid-row: span 2; }
+        .matrix-numpad .key.w-20 { grid-column: span 2; min-width: 100%; }
 
-        /* 2D Flat Viewport Engine Overrides (Maintains Responsive Fluid Size) */
+        /* 2D Flat Viewport Engine Overrides */
         [data-view="2d"] .kbd-wrapper { transform: rotateX(0deg) rotateZ(0deg) !important; }
         [data-view="2d"] .key { transform: translateZ(0px) !important; box-shadow: none !important; border-color: var(--key-border) !important; height: var(--key-sz) !important; }
+        [data-view="2d"] .key.h-20 { height: calc(var(--key-sz) * 2.15) !important; }
         [data-view="2d"] .key.active { background: var(--key-active-bg) !important; box-shadow: var(--key-active-glow) !important; }
 
         /* Right Sidebar Console: Logs & Panels */
@@ -464,19 +533,171 @@
         .mouse-zone { height: 100px; border: 2px dashed var(--glass-border); border-radius: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); transition: all 0.2s ease; text-align: center; padding: 10px; }
         .mouse-zone:active { background: rgba(255,255,255,0.02); border-color: var(--key-text); color: var(--text-main); }
 
+        /* Translation Modal System */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 2, 4, 0.85); backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 5000; opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
+        .modal-wrapper {
+            background: var(--case-bg); border: 1px solid var(--case-border);
+            width: 90%; max-width: 550px; border-radius: 24px; padding: 30px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6); transform: translateY(40px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-overlay.open .modal-wrapper { transform: translateY(0); }
+        .modal-title { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 900; margin-bottom: 15px; color: var(--key-text); text-transform: uppercase; }
+        .modal-desc { font-size: 0.9rem; line-height: 1.6; color: var(--text-main); margin-bottom: 25px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+        /* Mobile Hamburger Drawer Menu */
+        .mobile-drawer {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 300px;
+            height: 100%;
+            background: rgba(13, 15, 24, 0.95);
+            backdrop-filter: blur(25px);
+            border-left: 1px solid var(--glass-border);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            z-index: 2000;
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 80px 20px 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+        }
+        .mobile-drawer.open {
+            right: 0;
+        }
+        .mobile-drawer-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+        .mobile-drawer-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: var(--key-text);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 8px;
+        }
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1900;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .drawer-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Responsive Layout Overrides */
+        @media (max-width: 1200px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .header-container {
+                margin-bottom: 15px;
+            }
+            .studio-header {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .control-bar {
+                display: none; /* Hide default controls on small devices */
+            }
+            .hamburger-btn {
+                display: block; /* Show hamburger trigger button */
+            }
+            /* Recalculate variables for responsive scale on small screens */
+            .keyboard {
+                --key-sz: min(34px, 4.5cqw) !important;
+                padding: calc(var(--key-sz) * 0.3) !important;
+                gap: calc(var(--key-sz) * 0.15) !important;
+            }
+            .row {
+                gap: calc(var(--key-sz) * 0.1) !important;
+            }
+            .matrix-nav, .matrix-numpad {
+                margin-left: calc(var(--key-sz) * 0.2) !important;
+            }
+            body {
+                padding: 15px 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .keyboard {
+                --key-sz: min(24px, 5.8cqw) !important;
+            }
+            .diag-body {
+                grid-template-columns: 1fr 1fr;
+            }
+            .metric-card p {
+                font-size: 1.2rem;
+            }
+        }
+
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
     </style>
 </head>
 <body>
 
-    <div class="studio-header">KeyboardTest<span>.me</span> Studio Pro</div>
+    <!-- Header Container with Hamburger Controller -->
+    <div class="header-container">
+        <div class="studio-header" id="uiHeader">KeyboardTest<span>.me</span> Studio Pro</div>
+        <button class="hamburger-btn" onclick="toggleMobileDrawer()">☰</button>
+    </div>
 
-    <!-- Master Command Bar -->
-    <div class="control-bar">
+    <!-- Master Control Bar (Desktop View) -->
+    <div class="control-bar" id="desktopControlBar">
         <button class="ctrl-btn" id="themeBtn" onclick="toggleTheme()">🌙 Night Mode</button>
         <button class="ctrl-btn active" id="viewEngineBtn" onclick="toggleViewEngine()">View Matrix: 3D Motion</button>
         
+        <!-- Form Factor Layout Selection Dropdown -->
+        <select class="ctrl-select" id="layoutSelect" onchange="changeKeyboardLayout()">
+            <option value="60" selected>Layout: Compact 60%</option>
+            <option value="65">Layout: Compact 65%</option>
+            <option value="75">Layout: Compact 75%</option>
+            <option value="80">Layout: Tenkeyless 80%</option>
+            <option value="100">Layout: Full-Size 100%</option>
+        </select>
+
+        <!-- Keyboard Legend Language Toggle Dropdown -->
+        <select class="ctrl-select" id="legendSelect" onchange="changeKeymapLegend()">
+            <option value="dual" selected>Legends: Dual (EN / TH)</option>
+            <option value="en">Legends: English Only</option>
+            <option value="th">Legends: Thai Only</option>
+        </select>
+
+        <!-- Dynamic Website Translation Trigger Button -->
+        <button class="ctrl-btn" style="border-color: #00f0ff; color: #00f0ff;" id="langBtn" onclick="openTranslationModal()">🌐 TH / EN</button>
+
         <!-- Profile Selection Dropdown (30 Options) -->
         <select class="ctrl-select" id="profileSelect" onchange="changeProfile()">
             <option value="cherry" selected>Profile: Cherry (Default)</option>
@@ -579,43 +800,43 @@
             <option value="nebula">Theme: Deep Space Nebula</option>
         </select>
 
-        <button class="ctrl-btn" style="border-color: #ff0055; color: #ff0055;" onclick="resetAllEngines()">Reset Studio Matrix</button>
+        <button class="ctrl-btn" id="uiResetBtn" style="border-color: #ff0055; color: #ff0055;" onclick="resetAllEngines()">Reset Studio Matrix</button>
     </div>
 
     <!-- Main Workspace Setup -->
     <div class="workspace">
         
-        <!-- Left Column Dashboard & Core Grid -->
+        <!-- Left Column Dashboard -->
         <div class="left-console">
             
             <!-- Matrix Analytics Stats Dashboard -->
             <div class="metrics-grid">
-                <div class="metric-card"><h4>Keys Pressed</h4><p id="mPressed">0</p></div>
-                <div class="metric-card"><h4>Last Key Code</h4><p id="mLastKey">-</p></div>
-                <div class="metric-card"><h4>Remaining</h4><p id="mRemaining">69</p></div>
-                <div class="metric-card"><h4>Max NKRO Depth</h4><p id="mNkro">0</p></div>
+                <div class="metric-card"><h4 id="lblPressed">Keys Pressed</h4><p id="mPressed">0</p></div>
+                <div class="metric-card"><h4 id="lblLastKey">Last Key Code</h4><p id="mLastKey">-</p></div>
+                <div class="metric-card"><h4 id="lblRemaining">Remaining</h4><p id="mRemaining">61</p></div>
+                <div class="metric-card"><h4 id="lblNkro">Max NKRO Depth</h4><p id="mNkro">0</p></div>
             </div>
 
             <!-- Dedicated Diagnostic Sub-Panels -->
             <div class="diag-panel">
                 <div class="diag-header">
-                    <div class="diag-title">Real-Time Advanced Hardware Diagnostics</div>
+                    <div class="diag-title" id="lblDiagTitle">Real-Time Advanced Hardware Diagnostics</div>
                 </div>
                 <div class="diag-body">
                     <div class="diag-subbox">
-                        <span>Input Latency Delay</span>
+                        <span id="lblLatency">Input Latency Delay</span>
                         <div id="diagLatency">0.00 ms</div>
                     </div>
                     <div class="diag-subbox">
-                        <span>Estimated Polling Rate</span>
+                        <span id="lblPolling">Estimated Polling Rate</span>
                         <div id="diagPolling">0 Hz</div>
                     </div>
                     <div class="diag-subbox" id="chatterBox">
-                        <span>Double-Type / Chatter</span>
+                        <span id="lblChatter">Double-Type / Chatter</span>
                         <div id="diagChatter">CLEAR</div>
                     </div>
                     <div class="diag-subbox">
-                        <span>Keyboard CPS Rate</span>
+                        <span id="lblCps">Keyboard CPS Rate</span>
                         <div id="diagCps">0.0 /s</div>
                     </div>
                 </div>
@@ -624,62 +845,8 @@
             <!-- Viewport Canvas Field -->
             <div class="viewport">
                 <div class="kbd-wrapper" id="kbdWrapper">
-                    <div class="keyboard">
-                        <div class="matrix-alpha">
-                            <!-- Row 1: Alphas -->
-                            <div class="row">
-                                <div class="key modifier" data-code="Escape">ESC</div>
-                                <div class="key" data-code="Digit1">1</div><div class="key" data-code="Digit2">2</div>
-                                <div class="key" data-code="Digit3">3</div><div class="key" data-code="Digit4">4</div>
-                                <div class="key" data-code="Digit5">5</div><div class="key" data-code="Digit6">6</div>
-                                <div class="key" data-code="Digit7">7</div><div class="key" data-code="Digit8">8</div>
-                                <div class="key" data-code="Digit9">9</div><div class="key" data-code="Digit0">0</div>
-                                <div class="key" data-code="Minus">-</div><div class="key" data-code="Equal">=</div>
-                                <div class="key modifier backspace" data-code="Backspace">BACK</div>
-                            </div>
-                            <!-- Row 2: Alphas -->
-                            <div class="row">
-                                <div class="key modifier tab" data-code="Tab">TAB</div>
-                                <div class="key" data-code="KeyQ">Q</div><div class="key" data-code="KeyW">W</div>
-                                <div class="key" data-code="KeyE">E</div><div class="key" data-code="KeyR">R</div>
-                                <div class="key" data-code="KeyT">T</div><div class="key" data-code="KeyY">Y</div>
-                                <div class="key" data-code="KeyU">U</div><div class="key" data-code="KeyI">I</div>
-                                <div class="key" data-code="KeyO">O</div><div class="key" data-code="KeyP">P</div>
-                                <div class="key" data-code="BracketLeft">[</div><div class="key" data-code="BracketRight">]</div>
-                                <div class="key modifier" data-code="Backslash">\</div>
-                            </div>
-                            <!-- Row 3: Alphas -->
-                            <div class="row">
-                                <div class="key modifier caps" data-code="CapsLock">CAPS</div>
-                                <div class="key" data-code="KeyA">A</div><div class="key" data-code="KeyS">S</div>
-                                <div class="key" data-code="KeyD">D</div><div class="key" data-code="KeyF">F</div>
-                                <div class="key" data-code="KeyG">G</div><div class="key" data-code="KeyH">H</div>
-                                <div class="key" data-code="KeyJ">J</div><div class="key" data-code="KeyK">K</div>
-                                <div class="key" data-code="KeyL">L</div><div class="key" data-code="Semicolon">;</div>
-                                <div class="key" data-code="Quote">'</div>
-                                <div class="key modifier enter" data-code="Enter">ENTER</div>
-                            </div>
-                            <!-- Row 4: Alphas -->
-                            <div class="row">
-                                <div class="key modifier shift-l" data-code="ShiftLeft">SHIFT</div>
-                                <div class="key" data-code="KeyZ">Z</div><div class="key" data-code="KeyX">X</div>
-                                <div class="key" data-code="KeyC">C</div><div class="key" data-code="KeyV">V</div>
-                                <div class="key" data-code="KeyB">B</div><div class="key" data-code="KeyN">N</div>
-                                <div class="key" data-code="KeyM">M</div><div class="key" data-code="Comma">,</div>
-                                <div class="key" data-code="Period">.</div><div class="key" data-code="Slash">/</div>
-                                <div class="key modifier shift-r" data-code="ShiftRight">SHIFT</div>
-                            </div>
-                            <!-- Row 5: Modifiers System -->
-                            <div class="row">
-                                <div class="key modifier ctrl" data-code="ControlLeft">CTRL</div>
-                                <div class="key modifier win" data-code="MetaLeft">WIN</div>
-                                <div class="key modifier alt" data-code="AltLeft">ALT</div>
-                                <div class="key space" data-code="Space"></div>
-                                <div class="key modifier alt" data-code="AltRight">ALT</div>
-                                <div class="key modifier win" data-code="MetaRight">WIN</div>
-                                <div class="key modifier ctrl" data-code="ControlRight">CTRL</div>
-                            </div>
-                        </div>
+                    <div class="keyboard" id="dynamicKeyboardTarget">
+                        <!-- Render Engine Injects Clusters Dynamically Here -->
                     </div>
                 </div>
             </div>
@@ -691,14 +858,14 @@
             
             <!-- Spacebar Analytics & Click Speed Systems -->
             <div class="panel-box">
-                <div class="panel-title">Dedicated Performance Counters</div>
+                <div class="panel-title" id="lblPerfCounters">Dedicated Performance Counters</div>
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
                     <div class="diag-subbox">
-                        <span>Spacebar Counter</span>
+                        <span id="lblSpaceCounter">Spacebar Counter</span>
                         <div id="spaceCounter" style="color: var(--key-text);">0</div>
                     </div>
                     <div class="diag-subbox">
-                        <span>Mouse Max CPS</span>
+                        <span id="lblMouseCps">Mouse Max CPS</span>
                         <div id="mouseCps" style="color: var(--key-text);">0.0</div>
                     </div>
                 </div>
@@ -709,7 +876,7 @@
 
             <!-- Operational Input Stream Logging -->
             <div class="panel-box">
-                <div class="panel-title">Recent Key Stream Logs</div>
+                <div class="panel-title" id="lblKeyStream">Recent Key Stream Logs</div>
                 <div class="history-stream" id="historyStream">
                     <!-- Logs dynamically streaming here -->
                 </div>
@@ -719,12 +886,347 @@
 
     </div>
 
+    <!-- Mobile Responsive Slide-Out Hamburger Drawer -->
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMobileDrawer()"></div>
+    <div class="mobile-drawer" id="mobileDrawer">
+        <button class="mobile-drawer-close" onclick="toggleMobileDrawer()">✕</button>
+        <div class="mobile-drawer-title" id="lblDrawerTitle">Workspace Console</div>
+        
+        <button class="ctrl-btn" id="drawerThemeBtn" style="width: 100%;" onclick="toggleTheme()">🌙 Night Mode</button>
+        <button class="ctrl-btn active" id="drawerViewEngineBtn" style="width: 100%;" onclick="toggleViewEngine()">View Matrix: 3D Motion</button>
+        
+        <select class="ctrl-select" id="drawerLayoutSelect" style="width: 100%;" onchange="syncSelectAndLayout(this)">
+            <option value="60" selected>Layout: Compact 60%</option>
+            <option value="65">Layout: Compact 65%</option>
+            <option value="75">Layout: Compact 75%</option>
+            <option value="80">Layout: Tenkeyless 80%</option>
+            <option value="100">Layout: Full-Size 100%</option>
+        </select>
+
+        <select class="ctrl-select" id="drawerLegendSelect" style="width: 100%;" onchange="syncSelectAndLegend(this)">
+            <option value="dual" selected>Legends: Dual (EN / TH)</option>
+            <option value="en">Legends: English Only</option>
+            <option value="th">Legends: Thai Only</option>
+        </select>
+
+        <button class="ctrl-btn" style="width: 100%; border-color: #00f0ff; color: #00f0ff;" onclick="openTranslationModal(); toggleMobileDrawer();">🌐 TH / EN Translate</button>
+
+        <select class="ctrl-select" id="drawerProfileSelect" style="width: 100%;" onchange="syncSelectAndProfile(this)">
+            <option value="cherry" selected>Profile: Cherry (Default)</option>
+            <option value="oem">Profile: OEM</option>
+            <option value="sa">Profile: SA Spherical</option>
+            <option value="dsa">Profile: DSA Low-Profile</option>
+            <option value="xda">Profile: XDA Uniform</option>
+            <option value="mt3">Profile: MT3 Deep-Dish</option>
+            <option value="kat">Profile: KAT Sculpted</option>
+            <option value="kam">Profile: KAM Flat</option>
+            <option value="mda">Profile: MDA Sculpted</option>
+            <option value="dcs">Profile: DCS Cylindrical</option>
+            <option value="asa">Profile: ASA Spherical</option>
+            <option value="g20">Profile: G20 Flat</option>
+            <option value="cubic">Profile: Cubic Sharp</option>
+            <option value="tea">Profile: Tea Round</option>
+            <option value="pg">Profile: PG Chubby</option>
+            <option value="tai-hao">Profile: Tai-Hao Standard</option>
+            <option value="np">Profile: NP Round</option>
+            <option value="ma">Profile: MA Extra High</option>
+            <option value="kda">Profile: KDA Sculpted</option>
+            <option value="oem-pbt">Profile: OEM Thick PBT</option>
+            <option value="apple-retro">Profile: Apple Retro Flat</option>
+            <option value="choc">Profile: Kailh Choc Low</option>
+            <option value="g-unit">Profile: G-Unit Wide</option>
+            <option value="tex">Profile: TEX Vintage</option>
+            <option value="dss">Profile: DSS Vintage Light</option>
+            <option value="hsa">Profile: HSA Glossy</option>
+            <option value="jda">Profile: JDA Step Sculpted</option>
+            <option value="xvx">Profile: XVX Ergonomic</option>
+            <option value="moa">Profile: MOA Cute Marshmallow</option>
+            <option value="soar">Profile: Soar High Angled</option>
+        </select>
+
+        <select class="ctrl-select" id="drawerSwitchSelect" style="width: 100%;" onchange="syncSelectAndSwitch(this)">
+            <option value="creamy-linear" selected>Switch: Creamy Linear</option>
+            <option value="thock-heavy">Switch: Heavy Thock</option>
+            <option value="holy-panda">Switch: Holy Panda Tactile</option>
+            <option value="blue">Switch: Classic Blue Clicky</option>
+            <option value="box-navy">Switch: Box Navy Clicky</option>
+            <option value="alpacas">Switch: Alpaca Linear</option>
+            <option value="gateron-ink-black">Switch: Gateron Ink Black</option>
+            <option value="cherry-brown">Switch: Cherry MX Brown</option>
+            <option value="cherry-red">Switch: Cherry MX Red</option>
+            <option value="cherry-blue">Switch: Cherry MX Blue</option>
+            <option value="boba-u4t">Switch: Gazzew Boba U4T</option>
+            <option value="zealio-v2">Switch: Zealio V2 Tactile</option>
+            <option value="novelkeys-cream">Switch: NovelKeys Cream</option>
+            <option value="banana-split">Switch: Banana Split Linear</option>
+            <option value="tangerine">Switch: C3 Tangerine</option>
+            <option value="lavender-purple">Switch: Akko Lavender Purple</option>
+            <option value="aqua-king">Switch: Everglide Aqua King</option>
+            <option value="silent-black">Switch: Cherry MX Silent Black</option>
+            <option value="tealios-v2">Switch: Tealios V2 Linear</option>
+            <option value="box-jade">Switch: Kailh Box Jade</option>
+            <option value="topre-45g">Switch: Topre 45g</option>
+            <option value="topre-55g">Switch: Topre 55g Heavy</option>
+            <option value="oil-king">Switch: Gateron Oil King</option>
+            <option value="yellow-milky">Switch: Gateron Milky Yellow</option>
+            <option value="glaze-blue">Switch: Kailh Glaze Blue</option>
+            <option value="gateron-beer">Switch: Gateron Beer Tactile</option>
+            <option value="durock-t1">Switch: Durock T1 Tactile</option>
+            <option value="holy-panda-x">Switch: Drop Holy Panda X</option>
+            <option value="nk-sherbet">Switch: NovelKeys Sherbet</option>
+            <option value="none">Switch: Mute Beep</option>
+        </select>
+
+        <select class="ctrl-select" id="drawerThemeSelect" style="width: 100%;" onchange="syncSelectAndThemeSet(this)">
+            <option value="laser" selected>Theme: GMK Laser</option>
+            <option value="retro">Theme: Retro Beige</option>
+            <option value="cyber">Theme: Cyber Neon</option>
+            <option value="dracula">Theme: Dracula Gothic</option>
+            <option value="nord">Theme: Nord Frost</option>
+            <option value="sakura">Theme: Sakura Blossom</option>
+            <option value="carbon">Theme: Carbon Orange</option>
+            <option value="olivia">Theme: Olivia Rose Gold</option>
+            <option value="cafe">Theme: Espresso Cafe</option>
+            <option value="metropolis">Theme: Metropolis City</option>
+            <option value="nautilus">Theme: Deep Nautilus</option>
+            <option value="bento">Theme: Japanese Bento</option>
+            <option value="matrix">Theme: Digital Matrix</option>
+            <option value="toxic">Theme: Toxic Purple</option>
+            <option value="monochrome">Theme: Minimalist Mono</option>
+            <option value="vaporwave">Theme: Vaporwave Sunset</option>
+            <option value="aurora">Theme: Aurora Borealis</option>
+            <option value="camping">Theme: Forest Camping</option>
+            <option value="skeletor">Theme: Skeletor Purple</option>
+            <option value="oblivion">Theme: Oblivion Git</option>
+            <option value="space-cadet">Theme: Space Cadet</option>
+            <option value="mizu">Theme: Mizu Water</option>
+            <option value="milkshake">Theme: Pastel Milkshake</option>
+            <option value="red-samurai">Theme: Red Samurai</option>
+            <option value="blue-samurai">Theme: Blue Samurai</option>
+            <option value="honey">Theme: Honey Yellow</option>
+            <option value="jamo">Theme: Hangul Green</option>
+            <option value="magick">Theme: Magick Purple</option>
+            <option value="gladiator">Theme: Gladiator Bronze</option>
+            <option value="nebula">Theme: Deep Space Nebula</option>
+        </select>
+
+        <button class="ctrl-btn" id="drawerResetBtn" style="width: 100%; border-color: #ff0055; color: #ff0055;" onclick="resetAllEngines()">Reset Studio Matrix</button>
+    </div>
+
+    <!-- Website Translation Glassmorphism Modal -->
+    <div class="modal-overlay" id="translationModal">
+        <div class="modal-wrapper">
+            <div class="modal-title" id="modalTitle">Select Web Workspace Language</div>
+            <div class="modal-desc" id="modalDesc">Please select your preferred language for the Web Platform workspace panels, hardware statistics dashboards, metrics engine and diagnostics system.</div>
+            <div class="modal-actions">
+                <button class="ctrl-btn" onclick="executeWebTranslation('en')">English (US)</button>
+                <button class="ctrl-btn active" style="background: var(--key-text); color: #000;" onclick="executeWebTranslation('th')">ไทย (TH)</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // -------------------------------------------------------------------------- 
+        //             EXHAUSTIVE KEYBOARD HARDWARE LAYOUT DATA ARRAYS                
+        // -------------------------------------------------------------------------- 
+        const LAYOUT_DATABASE = {
+            "60": {
+                alpha: [
+                    [
+                        {code:"Escape", en:"ESC", th:"เปลี่ยน"}, {code:"Digit1", en:"1", th:"ๅ"}, {code:"Digit2", en:"2", th:"ภ"}, {code:"Digit3", en:"3", th:"ถ"}, {code:"Digit4", en:"4", th:"ุ"}, {code:"Digit5", en:"5", th:"ึ"}, {code:"Digit6", en:"6", th:"ุ"}, {code:"Digit7", en:"7", th:"ึ"}, {code:"Digit8", en:"8", th:"ค"}, {code:"Digit9", en:"9", th:"ต"}, {code:"Digit0", en:"0", th:"จ"}, {code:"Minus", en:"-", th:"ข"}, {code:"Equal", en:"=", th:"ช"}, {code:"Backspace", en:"BACK", th:"ลบ", class:"modifier backspace"}
+                    ],
+                    [
+                        {code:"Tab", en:"TAB", th:"แท็บ", class:"modifier tab"}, {code:"KeyQ", en:"Q", th:"ๆ"}, {code:"KeyW", en:"W", th:"ไ"}, {code:"KeyE", en:"E", th:"ำ"}, {code:"KeyR", en:"R", th:"พ"}, {code:"KeyT", en:"T", th:"ะ"}, {code:"KeyY", en:"Y", th:"ั"}, {code:"KeyU", en:"U", th:"ี"}, {code:"KeyI", en:"I", th:"ร"}, {code:"KeyO", en:"O", th:"น"}, {code:"KeyP", en:"P", th:"ย"}, {code:"BracketLeft", en:"[", th:"บ"}, {code:"BracketRight", en:"]", th:"ล"}, {code:"Backslash", en:"\\", th:"ฦ", class:"modifier w-15"}
+                    ],
+                    [
+                        {code:"CapsLock", en:"CAPS", th:"ล็อก", class:"modifier caps"}, {code:"KeyA", en:"A", th:"ฟ"}, {code:"KeyS", en:"S", th:"ห"}, {code:"KeyD", en:"D", th:"ก"}, {code:"KeyF", en:"F", th:"ด"}, {code:"KeyG", en:"G", th:"เ"}, {code:"KeyH", en:"H", th:"้"}, {code:"KeyJ", en:"J", th:"่"}, {code:"KeyK", en:"K", th:"า"}, {code:"KeyL", en:"L", th:"ส"}, {code:"Semicolon", en:";", th:"ว"}, {code:"Quote", en:"'", th:"ง"}, {code:"Enter", en:"ENTER", th:"เข้า", class:"modifier enter"}
+                    ],
+                    [
+                        {code:"ShiftLeft", en:"SHIFT", th:"ยก", class:"modifier shift-l"}, {code:"KeyZ", en:"Z", th:"ผ"}, {code:"KeyX", en:"X", th:"ป"}, {code:"KeyC", en:"C", th:"แ"}, {code:"KeyV", en:"V", th:"อ"}, {code:"KeyB", en:"B", th:"ิ"}, {code:"KeyN", en:"N", th:"ื"}, {code:"KeyM", en:"M", th:"ท"}, {code:"Comma", en:",", th:"ม"}, {code:"Period", en:".", th:"ใ"}, {code:"Slash", en:"/", th:"ฝ"}, {code:"ShiftRight", en:"SHIFT", th:"ยก", class:"modifier shift-r"}
+                    ],
+                    [
+                        {code:"ControlLeft", en:"CTRL", th:"คุม", class:"modifier ctrl"}, {code:"MetaLeft", en:"WIN", th:"วิน", class:"modifier win"}, {code:"AltLeft", en:"ALT", th:"สลับ", class:"modifier alt"}, {code:"Space", en:"SPACEBAR", th:"เว้นวรรค", class:"space"}, {code:"AltRight", en:"ALT", th:"สลับ", class:"modifier alt"}, {code:"MetaRight", en:"WIN", th:"วิน", class:"modifier win"}, {code:"ControlRight", en:"CTRL", th:"คุม", class:"modifier ctrl"}
+                    ]
+                ],
+                nav: [], numpad: []
+            },
+            "65": {
+                alpha: [
+                    [
+                        {code:"Escape", en:"ESC", th:"เปลี่ยน"}, {code:"Digit1", en:"1", th:"ๅ"}, {code:"Digit2", en:"2", th:"ภ"}, {code:"Digit3", en:"3", th:"ถ"}, {code:"Digit4", en:"4", th:"ุ"}, {code:"Digit5", en:"5", th:"ึ"}, {code:"Digit6", en:"6", th:"ุ"}, {code:"Digit7", en:"7", th:"ึ"}, {code:"Digit8", en:"8", th:"ค"}, {code:"Digit9", en:"9", th:"ต"}, {code:"Digit0", en:"0", th:"จ"}, {code:"Minus", en:"-", th:"ข"}, {code:"Equal", en:"=", th:"ช"}, {code:"Backspace", en:"BACK", th:"ลบ", class:"modifier backspace"}, {code:"Delete", en:"DEL", th:"ลบ", class:"modifier"}
+                    ],
+                    [
+                        {code:"Tab", en:"TAB", th:"แท็บ", class:"modifier tab"}, {code:"KeyQ", en:"Q", th:"ๆ"}, {code:"KeyW", en:"W", th:"ไ"}, {code:"KeyE", en:"E", th:"ำ"}, {code:"KeyR", en:"R", th:"พ"}, {code:"KeyT", en:"T", th:"ะ"}, {code:"KeyY", en:"Y", th:"ั"}, {code:"KeyU", en:"U", th:"ี"}, {code:"KeyI", en:"I", th:"ร"}, {code:"KeyO", en:"O", th:"น"}, {code:"KeyP", en:"P", th:"ย"}, {code:"BracketLeft", en:"[", th:"บ"}, {code:"BracketRight", en:"]", th:"ล"}, {code:"Backslash", en:"\\", th:"ฦ", class:"modifier w-15"}, {code:"PageUp", en:"PGUP", th:"บน", class:"modifier"}
+                    ],
+                    [
+                        {code:"CapsLock", en:"CAPS", th:"ล็อก", class:"modifier caps"}, {code:"KeyA", en:"A", th:"ฟ"}, {code:"KeyS", en:"S", th:"ห"}, {code:"KeyD", en:"D", th:"ก"}, {code:"KeyF", en:"F", th:"ด"}, {code:"KeyG", en:"G", th:"เ"}, {code:"KeyH", en:"H", th:"้"}, {code:"KeyJ", en:"J", th:"่"}, {code:"KeyK", en:"K", th:"า"}, {code:"KeyL", en:"L", th:"ส"}, {code:"Semicolon", en:";", th:"ว"}, {code:"Quote", en:"'", th:"ง"}, {code:"Enter", en:"ENTER", th:"เข้า", class:"modifier enter"}, {code:"PageDown", en:"PGDN", th:"ล่าง", class:"modifier"}
+                    ],
+                    [
+                        {code:"ShiftLeft", en:"SHIFT", th:"ยก", class:"modifier shift-l"}, {code:"KeyZ", en:"Z", th:"ผ"}, {code:"KeyX", en:"X", th:"ป"}, {code:"KeyC", en:"C", th:"แ"}, {code:"KeyV", en:"V", th:"อ"}, {code:"KeyB", en:"B", th:"ิ"}, {code:"KeyN", en:"N", th:"ื"}, {code:"KeyM", en:"M", th:"ท"}, {code:"Comma", en:",", th:"ม"}, {code:"Period", en:".", th:"ใ"}, {code:"Slash", en:"/", th:"ฝ"}, {code:"ShiftRight", en:"SHIFT", th:"ยก", class:"modifier w-175"}, {code:"ArrowUp", en:"▲", th:"▲", class:"modifier"}
+                    ],
+                    [
+                        {code:"ControlLeft", en:"CTRL", th:"คุม", class:"modifier ctrl"}, {code:"MetaLeft", en:"WIN", th:"วิน", class:"modifier win"}, {code:"AltLeft", en:"ALT", th:"สลับ", class:"modifier alt"}, {code:"Space", en:"SPACEBAR", th:"เว้นวรรค", class:"space"}, {code:"AltRight", en:"ALT", th:"สลับ", class:"modifier alt"}, {code:"ControlRight", en:"CTRL", th:"คุม", class:"modifier ctrl"}, {code:"ArrowLeft", en:"◄", th:"◄", class:"modifier"}, {code:"ArrowDown", en:"▼", th:"▼", class:"modifier"}, {code:"ArrowRight", en:"►", th:"►", class:"modifier"}
+                    ]
+                ],
+                nav: [], numpad: []
+            },
+            "75": {
+                alpha: [
+                    [
+                        {code:"Escape", en:"ESC", th:"ออก", class:"modifier"}, {code:"F1", en:"F1", th:"F1", class:"modifier"}, {code:"F2", en:"F2", th:"F2", class:"modifier"}, {code:"F3", en:"F3", th:"F3", class:"modifier"}, {code:"F4", en:"F4", th:"F4", class:"modifier"}, {code:"F5", en:"F5", th:"F5", class:"modifier"}, {code:"F6", en:"F6", th:"F6", class:"modifier"}, {code:"F7", en:"F7", th:"F7", class:"modifier"}, {code:"F8", en:"F8", th:"F8", class:"modifier"}, {code:"F9", en:"F9", th:"F9", class:"modifier"}, {code:"F10", en:"F10", th:"F10", class:"modifier"}, {code:"F11", en:"F11", th:"F11", class:"modifier"}, {code:"F12", en:"F12", th:"F12", class:"modifier"}, {code:"PrintScreen", en:"PRNT", th:"พิมพ์", class:"modifier"}, {code:"Delete", en:"DEL", th:"ลบ", class:"modifier"}
+                    ],
+                    [
+                        {code:"Backquote", en:"`", th:"_"}, {code:"Digit1", en:"1", th:"ๅ"}, {code:"Digit2", en:"2", th:"ภ"}, {code:"Digit3", en:"3", th:"ถ"}, {code:"Digit4", en:"4", th:"ุ"}, {code:"Digit5", en:"5", th:"ึ"}, {code:"Digit6", en:"6", th:"ุ"}, {code:"Digit7", en:"7", th:"ึ"}, {code:"Digit8", en:"8", th:"ค"}, {code:"Digit9", en:"9", th:"ต"}, {code:"Digit0", en:"0", th:"จ"}, {code:"Minus", en:"-", th:"ข"}, {code:"Equal", en:"=", th:"ช"}, {code:"Backspace", en:"BACK", th:"ลบ", class:"modifier backspace"}, {code:"Home", en:"HOME", th:"บ้าน", class:"modifier"}
+                    ],
+                    [
+                        {code:"Tab", en:"TAB", th:"แท็บ", class:"modifier tab"}, {code:"KeyQ", en:"Q", th:"ๆ"}, {code:"KeyW", en:"W", th:"ไ"}, {code:"KeyE", en:"E", th:"ำ"}, {code:"KeyR", en:"R", th:"พ"}, {code:"KeyT", en:"T", th:"ะ"}, {code:"KeyY", en:"Y", th:"ั"}, {code:"KeyU", en:"U", th:"ี"}, {code:"KeyI", en:"I", th:"ร"}, {code:"KeyO", en:"O", th:"น"}, {code:"KeyP", en:"P", th:"ย"}, {code:"BracketLeft", en:"[", th:"บ"}, {code:"BracketRight", en:"]", th:"ล"}, {code:"Backslash", en:"\\", th:"ฦ", class:"modifier w-15"}, {code:"PageUp", en:"PGUP", th:"บน", class:"modifier"}
+                    ],
+                    [
+                        {code:"CapsLock", en:"CAPS", th:"ล็อก", class:"modifier caps"}, {code:"KeyA", en:"A", th:"ฟ"}, {code:"KeyS", en:"S", th:"ห"}, {code:"KeyD", en:"D", th:"ก"}, {code:"KeyF", en:"F", th:"ด"}, {code:"KeyG", en:"G", th:"เ"}, {code:"KeyH", en:"H", th:"้"}, {code:"KeyJ", en:"J", th:"่"}, {code:"KeyK", en:"K", th:"า"}, {code:"KeyL", en:"L", th:"ส"}, {code:"Semicolon", en:";", th:"ว"}, {code:"Quote", en:"'", th:"ง"}, {code:"Enter", en:"ENTER", th:"เข้า", class:"modifier enter"}, {code:"PageDown", en:"PGDN", th:"ล่าง", class:"modifier"}
+                    ],
+                    [
+                        {code:"ShiftLeft", en:"SHIFT", th:"ยก", class:"modifier shift-l"}, {code:"KeyZ", en:"Z", th:"ผ"}, {code:"KeyX", en:"X", th:"ป"}, {code:"KeyC", en:"C", th:"แ"}, {code:"KeyV", en:"V", th:"อ"}, {code:"KeyB", en:"B", th:"ิ"}, {code:"KeyN", en:"N", th:"ื"}, {code:"KeyM", en:"M", th:"ท"}, {code:"Comma", en:",", th:"ม"}, {code:"Period", en:".", th:"ใ"}, {code:"Slash", en:"/", th:"ฝ"}, {code:"ShiftRight", en:"SHIFT", th:"ยก", class:"modifier w-175"}, {code:"ArrowUp", en:"▲", th:"▲", class:"modifier"}, {code:"End", en:"END", th:"จบ", class:"modifier"}
+                    ],
+                    [
+                        {code:"ControlLeft", en:"CTRL", th:"คุม", class:"modifier ctrl"}, {code:"MetaLeft", en:"WIN", th:"วิน", class:"modifier win"}, {code:"AltLeft", en:"ALT", th:"สลับ", class:"modifier alt"}, {code:"Space", en:"SPACEBAR", th:"เว้นวรรค", class:"space"}, {code:"AltRight", en:"ALT", th:"สลับ", class:"modifier alt"}, {code:"ControlRight", en:"CTRL", th:"คุม", class:"modifier ctrl"}, {code:"ArrowLeft", en:"◄", th:"◄", class:"modifier"}, {code:"ArrowDown", en:"▼", th:"▼", class:"modifier"}, {code:"ArrowRight", en:"►", th:"►", class:"modifier"}
+                    ]
+                ],
+                nav: [], numpad: []
+            },
+            "80": {
+                alpha: [
+                    [
+                        {code:"Escape", en:"ESC", th:"ออก", class:"modifier", style:"margin-right: calc(var(--key-sz) * 0.85);"}, 
+                        {code:"F1", en:"F1", th:"F1", class:"modifier"}, {code:"F2", en:"F2", th:"F2", class:"modifier"}, {code:"F3", en:"F3", th:"F3", class:"modifier"}, {code:"F4", en:"F4", th:"F4", class:"modifier", style:"margin-right: calc(var(--key-sz) * 0.4);"}, 
+                        {code:"F5", en:"F5", th:"F5", class:"modifier"}, {code:"F6", en:"F6", th:"F6", class:"modifier"}, {code:"F7", en:"F7", th:"F7", class:"modifier"}, {code:"F8", en:"F8", th:"F8", class:"modifier", style:"margin-right: calc(var(--key-sz) * 0.4);"}, 
+                        {code:"F9", en:"F9", th:"F9", class:"modifier"}, {code:"F10", en:"F10", th:"F10", class:"modifier"}, {code:"F11", en:"F11", th:"F11", class:"modifier"}, {code:"F12", en:"F12", th:"F12", class:"modifier"}
+                    ],
+                    [
+                        {code:"Backquote", en:"`", th:"_"}, {code:"Digit1", en:"1", th:"ๅ"}, {code:"Digit2", en:"2", th:"ภ"}, {code:"Digit3", en:"3", th:"ถ"}, {code:"Digit4", en:"4", th:"ุ"}, {code:"Digit5", en:"5", th:"ึ"}, {code:"Digit6", en:"6", th:"ุ"}, {code:"Digit7", en:"7", th:"ึ"}, {code:"Digit8", en:"8", th:"ค"}, {code:"Digit9", en:"9", th:"ต"}, {code:"Digit0", en:"0", th:"จ"}, {code:"Minus", en:"-", th:"ข"}, {code:"Equal", en:"=", th:"ช"}, {code:"Backspace", en:"BACKSPACE", th:"ลบข้อมูล", class:"modifier backspace"}
+                    ],
+                    [
+                        {code:"Tab", en:"TAB", th:"แท็บ", class:"modifier tab"}, {code:"KeyQ", en:"Q", th:"ๆ"}, {code:"KeyW", en:"W", th:"ไ"}, {code:"KeyE", en:"E", th:"ำ"}, {code:"KeyR", en:"R", th:"พ"}, {code:"KeyT", en:"T", th:"ะ"}, {code:"KeyY", en:"Y", th:"ั"}, {code:"KeyU", en:"U", th:"ี"}, {code:"KeyI", en:"I", th:"ร"}, {code:"KeyO", en:"O", th:"น"}, {code:"KeyP", en:"P", th:"ย"}, {code:"BracketLeft", en:"[", th:"บ"}, {code:"BracketRight", en:"]", th:"ล"}, {code:"Backslash", en:"\\", th:"ฦ", class:"modifier w-15"}
+                    ],
+                    [
+                        {code:"CapsLock", en:"CAPS LOCK", th:"ล็อกตัวใหญ่", class:"modifier caps"}, {code:"KeyA", en:"A", th:"ฟ"}, {code:"KeyS", en:"S", th:"ห"}, {code:"KeyD", en:"D", th:"ก"}, {code:"KeyF", en:"F", th:"ด"}, {code:"KeyG", en:"G", th:"เ"}, {code:"KeyH", en:"H", th:"้"}, {code:"KeyJ", en:"J", th:"่"}, {code:"KeyK", en:"K", th:"า"}, {code:"KeyL", en:"L", th:"ส"}, {code:"Semicolon", en:";", th:"ว"}, {code:"Quote", en:"'", th:"ง"}, {code:"Enter", en:"ENTER", th:"เข้า", class:"modifier enter"}
+                    ],
+                    [
+                        {code:"ShiftLeft", en:"SHIFT", th:"ยกอักษร", class:"modifier shift-l"}, {code:"KeyZ", en:"Z", th:"ผ"}, {code:"KeyX", en:"X", th:"ป"}, {code:"KeyC", en:"C", th:"แ"}, {code:"KeyV", en:"V", th:"อ"}, {code:"KeyB", en:"B", th:"ิ"}, {code:"KeyN", en:"N", th:"ื"}, {code:"KeyM", en:"M", th:"ท"}, {code:"Comma", en:",", th:"ม"}, {code:"Period", en:".", th:"ใ"}, {code:"Slash", en:"/", th:"ฝ"}, {code:"ShiftRight", en:"SHIFT", th:"ยกอักษร", class:"modifier shift-r"}
+                    ],
+                    [
+                        {code:"ControlLeft", en:"CTRL", th:"ควบคุม", class:"modifier ctrl"}, {code:"MetaLeft", en:"WIN", th:"ระบบ", class:"modifier win"}, {code:"AltLeft", en:"ALT", th:"สลับหน้า", class:"modifier alt"}, {code:"Space", en:"SPACEBAR", th:"เว้นวรรค", class:"space"}, {code:"AltRight", en:"ALT", th:"สลับหน้า", class:"modifier alt"}, {code:"MetaRight", en:"WIN", th:"ระบบ", class:"modifier win"}, {code:"Menu", en:"MENU", th:"เมนู", class:"modifier menu"}, {code:"ControlRight", en:"CTRL", th:"ควบคุม", class:"modifier ctrl"}
+                    ]
+                ],
+                nav: [
+                    [{code:"PrintScreen", en:"PRNT", th:"พิมพ์"}, {code:"ScrollLock", en:"SCRL", th:"ล็อก"}, {code:"Pause", en:"PAUS", th:"หยุด"}],
+                    [{code:"Insert", en:"INS", th:"แทรก"}, {code:"Home", en:"HOME", th:"หน้าแรก"}, {code:"PageUp", en:"PGUP", th:"หน้าบน"}],
+                    [{code:"Delete", en:"DEL", th:"ลบ"}, {code:"End", en:"END", th:"ท้ายสุด"}, {code:"PageDown", en:"PGDN", th:"หน้าล่าง"}],
+                    [{code:"Spacer1", en:"", th:"", style:"opacity:0; pointer-events:none;"}, {code:"ArrowUp", en:"▲", th:"▲", class:"modifier"}, {code:"Spacer2", en:"", th:"", style:"opacity:0; pointer-events:none;"}],
+                    [{code:"ArrowLeft", en:"◄", th:"◄", class:"modifier"}, {code:"ArrowDown", en:"▼", th:"▼", class:"modifier"}, {code:"ArrowRight", en:"►", th:"►", class:"modifier"}]
+                ],
+                numpad: []
+            },
+            "100": {
+                alpha: [
+                    [
+                        {code:"Escape", en:"ESC", th:"ออก", class:"modifier", style:"margin-right: calc(var(--key-sz) * 0.85);"}, 
+                        {code:"F1", en:"F1", th:"F1", class:"modifier"}, {code:"F2", en:"F2", th:"F2", class:"modifier"}, {code:"F3", en:"F3", th:"F3", class:"modifier"}, {code:"F4", en:"F4", th:"F4", class:"modifier", style:"margin-right: calc(var(--key-sz) * 0.4);"}, 
+                        {code:"F5", en:"F5", th:"F5", class:"modifier"}, {code:"F6", en:"F6", th:"F6", class:"modifier"}, {code:"F7", en:"F7", th:"F7", class:"modifier"}, {code:"F8", en:"F8", th:"F8", class:"modifier", style:"margin-right: calc(var(--key-sz) * 0.4);"}, 
+                        {code:"F9", en:"F9", th:"F9", class:"modifier"}, {code:"F10", en:"F10", th:"F10", class:"modifier"}, {code:"F11", en:"F11", th:"F11", class:"modifier"}, {code:"F12", en:"F12", th:"F12", class:"modifier"}
+                    ],
+                    [
+                        {code:"Backquote", en:"`", th:"_"}, {code:"Digit1", en:"1", th:"ๅ"}, {code:"Digit2", en:"2", th:"ภ"}, {code:"Digit3", en:"3", th:"ถ"}, {code:"Digit4", en:"4", th:"ุ"}, {code:"Digit5", en:"5", th:"ึ"}, {code:"Digit6", en:"6", th:"ุ"}, {code:"Digit7", en:"7", th:"ึ"}, {code:"Digit8", en:"8", th:"ค"}, {code:"Digit9", en:"9", th:"ต"}, {code:"Digit0", en:"0", th:"จ"}, {code:"Minus", en:"-", th:"ข"}, {code:"Equal", en:"=", th:"ช"}, {code:"Backspace", en:"BACKSPACE", th:"ลบข้อมูล", class:"modifier backspace"}
+                    ],
+                    [
+                        {code:"Tab", en:"TAB", th:"แท็บข้อมูล", class:"modifier tab"}, {code:"KeyQ", en:"Q", th:"ๆ"}, {code:"KeyW", en:"W", th:"ไ"}, {code:"KeyE", en:"E", th:"ำ"}, {code:"KeyR", en:"R", th:"พ"}, {code:"KeyT", en:"T", th:"ะ"}, {code:"KeyY", en:"Y", th:"ั"}, {code:"KeyU", en:"U", th:"ี"}, {code:"KeyI", en:"I", th:"ร"}, {code:"KeyO", en:"O", th:"น"}, {code:"KeyP", en:"P", th:"ย"}, {code:"BracketLeft", en:"[", th:"บ"}, {code:"BracketRight", en:"]", th:"ล"}, {code:"Backslash", en:"\\", th:"ฦ", class:"modifier w-15"}
+                    ],
+                    [
+                        {code:"CapsLock", en:"CAPS LOCK", th:"ล็อกตัวใหญ่", class:"modifier caps"}, {code:"KeyA", en:"A", th:"ฟ"}, {code:"KeyS", en:"S", th:"ห"}, {code:"KeyD", en:"D", th:"ก"}, {code:"KeyF", en:"F", th:"ด"}, {code:"KeyG", en:"G", th:"เ"}, {code:"KeyH", en:"H", th:"้"}, {code:"KeyJ", en:"J", th:"่"}, {code:"KeyK", en:"K", th:"า"}, {code:"KeyL", en:"L", th:"ส"}, {code:"Semicolon", en:";", th:"ว"}, {code:"Quote", en:"'", th:"ง"}, {code:"Enter", en:"ENTER", th:"เข้า", class:"modifier enter"}
+                    ],
+                    [
+                        {code:"ShiftLeft", en:"SHIFT", th:"ยกอักษร", class:"modifier shift-l"}, {code:"KeyZ", en:"Z", th:"ผ"}, {code:"KeyX", en:"X", th:"ป"}, {code:"KeyC", en:"C", th:"แ"}, {code:"KeyV", en:"V", th:"อ"}, {code:"KeyB", en:"B", th:"ิ"}, {code:"KeyN", en:"N", th:"ื"}, {code:"KeyM", en:"M", th:"ท"}, {code:"Comma", en:",", th:"ม"}, {code:"Period", en:".", th:"ใ"}, {code:"Slash", en:"/", th:"ฝ"}, {code:"ShiftRight", en:"SHIFT", th:"ยกอักษร", class:"modifier shift-r"}
+                    ],
+                    [
+                        {code:"ControlLeft", en:"CTRL", th:"ควบคุม", class:"modifier ctrl"}, {code:"MetaLeft", en:"WIN", th:"ระบบ", class:"modifier win"}, {code:"AltLeft", en:"ALT", th:"สลับหน้า", class:"modifier alt"}, {code:"Space", en:"SPACEBAR", th:"เว้นวรรค", class:"space"}, {code:"AltRight", en:"ALT", th:"สลับหน้า", class:"modifier alt"}, {code:"MetaRight", en:"WIN", th:"ระบบ", class:"modifier win"}, {code:"Menu", en:"MENU", th:"เมนู", class:"modifier menu"}, {code:"ControlRight", en:"CTRL", th:"ควบคุม", class:"modifier ctrl"}
+                    ]
+                ],
+                nav: [
+                    [{code:"PrintScreen", en:"PRNT", th:"พิมพ์"}, {code:"ScrollLock", en:"SCRL", th:"ล็อก"}, {code:"Pause", en:"PAUS", th:"หยุด"}],
+                    [{code:"Insert", en:"INS", th:"แทรก"}, {code:"Home", en:"HOME", th:"หน้าแรก"}, {code:"PageUp", en:"PGUP", th:"หน้าบน"}],
+                    [{code:"Delete", en:"DEL", th:"ลบ"}, {code:"End", en:"END", th:"ท้ายสุด"}, {code:"PageDown", en:"PGDN", th:"หน้าล่าง"}],
+                    [{code:"Spacer1", en:"", th:"", style:"opacity:0; pointer-events:none;"}, {code:"ArrowUp", en:"▲", th:"▲", class:"modifier"}, {code:"Spacer2", en:"", th:"", style:"opacity:0; pointer-events:none;"}],
+                    [{code:"ArrowLeft", en:"◄", th:"◄", class:"modifier"}, {code:"ArrowDown", en:"▼", th:"▼", class:"modifier"}, {code:"ArrowRight", en:"►", th:"►", class:"modifier"}]
+                ],
+                numpad: [
+                    [{code:"NumLock", en:"NUM", th:"ล็อก"}, {code:"NumpadDivide", en:"/", th:"/"}, {code:"NumpadMultiply", en:"*", th:"*"}, {code:"NumpadSubtract", en:"-", th:"-"}],
+                    [{code:"Numpad7", en:"7", th:"๗"}, {code:"Numpad8", en:"8", th:"๘"}, {code:"Numpad9", en:"9", th:"๙"}, {code:"NumpadAdd", en:"+", th:"+", class:"modifier h-20"}],
+                    [{code:"Numpad4", en:"4", th:"๔"}, {code:"Numpad5", en:"5", th:"๕"}, {code:"Numpad6", en:"6", th:"๖"}],
+                    [{code:"Numpad1", en:"1", th:"๑"}, {code:"Numpad2", en:"2", th:"๒"}, {code:"Numpad3", en:"3", th:"๓"}, {code:"NumpadEnter", en:"ENT", th:"เข้า", class:"modifier h-20"}],
+                    [{code:"Numpad0", en:"0", th:"๐", class:"w-20"}, {code:"NumpadDecimal", en:".", th:"."}]
+                ]
+            }
+        };
+
+        // -------------------------------------------------------------------------- 
+        //                 GLOBAL WEBSITE MULTILINGUAL DICTIONARY                    
+        // -------------------------------------------------------------------------- 
+        const UI_LOCALIZATION_DICTIONARY = {
+            th: {
+                title: "KeyboardTest<span>.me</span> สตูดิโอโปร",
+                lblPressed: "กดปุ่มไปแล้ว",
+                lblLastKey: "คีย์ล่าสุด",
+                lblRemaining: "ปุ่มที่เหลือ",
+                lblNkro: "ความลึก NKRO สูงสุด",
+                lblDiagTitle: "ระบบวิเคราะห์ฮาร์ดแวร์ขั้นสูงแบบเรียลไทม์",
+                lblLatency: "ความหน่วงสัญญาณอินพุต",
+                lblPolling: "อัตราการสุ่มสัญญาณประเมิน",
+                lblChatter: "การเบิ้ลของสวิตช์ / แชตเตอร์",
+                lblCps: "อัตราการกดคีย์ต่อวินาที (CPS)",
+                lblPerfCounters: "ตัวนับประสิทธิภาพเฉพาะทาง",
+                lblSpaceCounter: "ตัวนับปุ่มสเปซบาร์",
+                lblMouseCps: "ความเร็วเมาส์สูงสุด CPS",
+                lblKeyStream: "ประวัติล็อกการกดคีย์ล่าสุด",
+                mouseZone: "คลิกที่นี่เพื่อทดสอบเมาส์ CPS",
+                btnReset: "รีเซ็ตสตูดิโอแมทริกซ์",
+                modalTitle: "เลือกภาษาของระบบ Workspace",
+                modalDesc: "กรุณาเลือกภาษาที่คุณต้องการเปลี่ยนเพื่อแสดงผลในส่วนควบคุม แดชบอร์ดสรุปผล สถิติการวิเคราะห์ และกล่องข้อความทั้งหมดบนหน้าเว็บไซต์",
+                nightMode: "🌙 โหมดกลางคืน",
+                lightMode: "☀️ โหมดกลางวัน",
+                motion3d: "มุมมองแมทริกซ์: เคลื่อนไหว 3D",
+                tactical2d: "มุมมองแมทริกซ์: ยุทธวิธี 2D",
+                drawerTitle: "แผงควบคุมหลัก"
+            },
+            en: {
+                title: "KeyboardTest<span>.me</span> Studio Pro",
+                lblPressed: "Keys Pressed",
+                lblLastKey: "Last Key Code",
+                lblRemaining: "Remaining",
+                lblNkro: "Max NKRO Depth",
+                lblDiagTitle: "Real-Time Advanced Hardware Diagnostics",
+                lblLatency: "Input Latency Delay",
+                lblPolling: "Estimated Polling Rate",
+                lblChatter: "Double-Type / Chatter",
+                lblCps: "Keyboard CPS Rate",
+                lblPerfCounters: "Dedicated Performance Counters",
+                lblSpaceCounter: "Spacebar Counter",
+                lblMouseCps: "Mouse Max CPS",
+                lblKeyStream: "Recent Key Stream Logs",
+                mouseZone: "CLICK HERE TO TEST MOUSE CPS",
+                btnReset: "Reset Studio Matrix",
+                modalTitle: "Select Web Workspace Language",
+                modalDesc: "Please select your preferred language for the Web Platform workspace panels, hardware statistics dashboards, metrics engine and diagnostics system.",
+                nightMode: "🌙 Night Mode",
+                lightMode: "☀️ Light Mode",
+                motion3d: "View Matrix: 3D Motion",
+                tactical2d: "View Matrix: 2D Tactical",
+                drawerTitle: "Workspace Console"
+            }
+        };
+
         // Core System State Variables
-        let totalUniqueKeys = document.querySelectorAll('.key').length;
+        let totalUniqueKeys = 0;
         let testedKeys = new Set();
         let activeKeys = new Set();
-        let globalStrokes = 0;
         let maxNkroDepth = 0;
         let spaceCount = 0;
 
@@ -733,6 +1235,9 @@
         let inputTimestamps = [];
         let doubleTypeThreshold = 35; // ms threshold indicating switch chatter
         let keyLastPressedTime = {};
+
+        // Keyboard Typing CPS Variables
+        let typingTimestamps = [];
 
         // Mouse CPS Metrics
         let mouseClickTimestamps = [];
@@ -764,9 +1269,6 @@
         const diagCps = document.getElementById('diagCps');
         const historyStream = document.getElementById('historyStream');
 
-        // Set Default Matrix Counts
-        mRemaining.innerText = totalUniqueKeys;
-
         // 🎥 Smooth LERP Loop Processing Engine
         function animationFrameLoop() {
             if (is3DMode) {
@@ -788,50 +1290,264 @@
             targetY = (window.innerHeight / 2 - e.pageY) / 16;
         });
 
+        // 📱 Hamburger Drawer Controls
+        function toggleMobileDrawer() {
+            const drawer = document.getElementById('mobileDrawer');
+            const overlay = document.getElementById('drawerOverlay');
+            if (drawer.classList.contains('open')) {
+                drawer.classList.remove('open');
+                overlay.classList.remove('active');
+            } else {
+                drawer.classList.add('open');
+                overlay.classList.add('active');
+            }
+        }
+
+        // Dropdowns Sync Engine (Mobile <-> Desktop Sync)
+        function syncSelectAndLayout(mobileNode) {
+            document.getElementById('layoutSelect').value = mobileNode.value;
+            changeKeyboardLayout();
+        }
+
+        function syncSelectAndLegend(mobileNode) {
+            document.getElementById('legendSelect').value = mobileNode.value;
+            changeKeymapLegend();
+        }
+
+        function syncSelectAndProfile(mobileNode) {
+            document.getElementById('profileSelect').value = mobileNode.value;
+            changeProfile();
+        }
+
+        function syncSelectAndSwitch(mobileNode) {
+            document.getElementById('switchSelect').value = mobileNode.value;
+        }
+
+        function syncSelectAndThemeSet(mobileNode) {
+            document.getElementById('themeSelect').value = mobileNode.value;
+            changeThemeSet();
+        }
+
         function toggleViewEngine() {
             is3DMode = !is3DMode;
+            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
+            const translation = UI_LOCALIZATION_DICTIONARY[currentLang];
+            
             if (is3DMode) {
                 document.documentElement.setAttribute('data-view', '3d');
-                viewEngineBtn.innerText = "View Matrix: 3D Motion";
+                viewEngineBtn.innerText = translation.motion3d;
                 viewEngineBtn.classList.add('active');
+                document.getElementById('drawerViewEngineBtn').innerText = translation.motion3d;
+                document.getElementById('drawerViewEngineBtn').classList.add('active');
             } else {
                 document.documentElement.setAttribute('data-view', '2d');
-                viewEngineBtn.innerText = "View Matrix: 2D Tactical";
+                viewEngineBtn.innerText = translation.tactical2d;
                 viewEngineBtn.classList.remove('active');
+                document.getElementById('drawerViewEngineBtn').innerText = translation.tactical2d;
+                document.getElementById('drawerViewEngineBtn').classList.remove('active');
             }
         }
 
         function toggleTheme() {
             const currentTheme = document.documentElement.getAttribute('data-theme');
+            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
+            const translation = UI_LOCALIZATION_DICTIONARY[currentLang];
+
             if (currentTheme === 'dark') {
                 document.documentElement.setAttribute('data-theme', 'light');
-                themeBtn.innerText = '☀️ Light Mode';
+                themeBtn.innerText = translation.lightMode;
                 themeBtn.classList.add('active');
+                document.getElementById('drawerThemeBtn').innerText = translation.lightMode;
+                document.getElementById('drawerThemeBtn').classList.add('active');
             } else {
                 document.documentElement.setAttribute('data-theme', 'dark');
-                themeBtn.innerText = '🌙 Night Mode';
+                themeBtn.innerText = translation.nightMode;
                 themeBtn.classList.remove('active');
+                document.getElementById('drawerThemeBtn').innerText = translation.nightMode;
+                document.getElementById('drawerThemeBtn').classList.remove('active');
             }
         }
 
         function changeProfile() {
             const profile = document.getElementById('profileSelect').value;
+            document.getElementById('drawerProfileSelect').value = profile;
             document.documentElement.setAttribute('data-profile', profile);
         }
 
         function changeThemeSet() {
             const theme = document.getElementById('themeSelect').value;
+            document.getElementById('drawerThemeSelect').value = theme;
             document.documentElement.setAttribute('data-theme-set', theme);
         }
 
-        // 🔊 Professional Web Audio Custom Synth Architecture
+        // -------------------------------------------------------------------------- 
+        //           DYNAMIC MODULAR KEYBOARD RENDER ENGINE INJECTION                
+        // -------------------------------------------------------------------------- 
+        function changeKeyboardLayout() {
+            const selectedLayout = document.getElementById('layoutSelect').value;
+            document.getElementById('drawerLayoutSelect').value = selectedLayout;
+            document.documentElement.setAttribute('data-layout', selectedLayout);
+            
+            const layoutData = LAYOUT_DATABASE[selectedLayout];
+            const targetContainer = document.getElementById('dynamicKeyboardTarget');
+            targetContainer.innerHTML = ''; // Wipe out existing content
+
+            // 1. Structural Alpha Matrix Render Block
+            if (layoutData.alpha && layoutData.alpha.length > 0) {
+                const alphaCluster = document.createElement('div');
+                alphaCluster.className = 'matrix-alpha';
+                layoutData.alpha.forEach((rowArr, rowIndex) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'row';
+                    // Apply visual spacing beneath the F-Row for TKL and Full-size models
+                    if (rowIndex === 0 && (selectedLayout === "80" || selectedLayout === "100")) {
+                        rowDiv.style.marginBottom = "calc(var(--key-sz) * 0.4)";
+                    }
+                    rowArr.forEach(keyObj => {
+                        rowDiv.appendChild(buildKeyDomNode(keyObj));
+                    });
+                    alphaCluster.appendChild(rowDiv);
+                });
+                targetContainer.appendChild(alphaCluster);
+            }
+
+            // 2. Structural Nav Cluster Matrix Render Block
+            if (layoutData.nav && layoutData.nav.length > 0) {
+                const navCluster = document.createElement('div');
+                navCluster.className = 'matrix-nav';
+                layoutData.nav.forEach((rowArr, rowIndex) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'row';
+                    // Match the visual height gap of the main alpha block F-Row
+                    if (rowIndex === 0 && (selectedLayout === "80" || selectedLayout === "100")) {
+                        rowDiv.style.marginBottom = "calc(var(--key-sz) * 0.4)";
+                    }
+                    rowArr.forEach(keyObj => {
+                        rowDiv.appendChild(buildKeyDomNode(keyObj));
+                    });
+                    navCluster.appendChild(rowDiv);
+                });
+                targetContainer.appendChild(navCluster);
+            }
+
+            // 3. Structural Numeric Keypad Matrix Render Block
+            if (layoutData.numpad && layoutData.numpad.length > 0) {
+                const numpadCluster = document.createElement('div');
+                numpadCluster.className = 'matrix-numpad';
+                layoutData.numpad.forEach((rowArr, rowIndex) => {
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'row';
+                    // Space F-Row level on 100% numpads as well (same baseline height)
+                    if (rowIndex === 0 && selectedLayout === "100") {
+                        rowDiv.style.marginBottom = "calc(var(--key-sz) * 0.4)";
+                    }
+                    rowArr.forEach(keyObj => {
+                        rowDiv.appendChild(buildKeyDomNode(keyObj));
+                    });
+                    numpadCluster.appendChild(rowDiv);
+                });
+                targetContainer.appendChild(numpadCluster);
+            }
+
+            // Re-evaluate current metrics targets
+            totalUniqueKeys = document.querySelectorAll('.key[data-code]:not([data-code^="Spacer"])').length;
+            testedKeys.clear();
+            activeKeys.clear();
+            mRemaining.innerText = totalUniqueKeys;
+            mPressed.innerText = "0";
+            mLastKey.innerText = "-";
+            mNkro.innerText = "0";
+            maxNkroDepth = 0;
+
+            // Re-apply visual bindings to newly injected elements
+            bindKeyPointerEvents();
+        }
+
+        function buildKeyDomNode(keyObj) {
+            const keyElement = document.createElement('div');
+            if (keyObj.class) {
+                keyElement.className = 'key ' + keyObj.class;
+            } else {
+                keyElement.className = 'key';
+            }
+            if (keyObj.style) {
+                keyElement.setAttribute('style', keyObj.style);
+            }
+            keyElement.setAttribute('data-code', keyObj.code);
+
+            const spanEn = document.createElement('span');
+            spanEn.className = 'legend-en';
+            spanEn.innerText = keyObj.en;
+
+            const spanTh = document.createElement('span');
+            spanTh.className = 'legend-th';
+            spanTh.innerText = keyObj.th;
+
+            keyElement.appendChild(spanEn);
+            keyElement.appendChild(spanTh);
+            return keyElement;
+        }
+
+        function changeKeymapLegend() {
+            const selectedLegend = document.getElementById('legendSelect').value;
+            document.getElementById('drawerLegendSelect').value = selectedLegend;
+            document.documentElement.setAttribute('data-legend', selectedLegend);
+        }
+
+        // -------------------------------------------------------------------------- 
+        //             GLOBAL WEBSITE WEB MODAL TRANSLATION ENGINE                   
+        // -------------------------------------------------------------------------- 
+        function openTranslationModal() {
+            document.getElementById('translationModal').classList.add('open');
+        }
+
+        function executeWebTranslation(langCode) {
+            document.documentElement.setAttribute('data-lang', langCode);
+            document.getElementById('translationModal').classList.remove('open');
+            
+            const translation = UI_LOCALIZATION_DICTIONARY[langCode];
+            
+            // Translate TextNodes
+            document.getElementById('uiHeader').innerHTML = translation.title;
+            document.getElementById('lblPressed').innerText = translation.lblPressed;
+            document.getElementById('lblLastKey').innerText = translation.lblLastKey;
+            document.getElementById('lblRemaining').innerText = translation.lblRemaining;
+            document.getElementById('lblNkro').innerText = translation.lblNkro;
+            document.getElementById('lblDiagTitle').innerText = translation.lblDiagTitle;
+            document.getElementById('lblLatency').innerText = translation.lblLatency;
+            document.getElementById('lblPolling').innerText = translation.lblPolling;
+            document.getElementById('lblChatter').innerText = translation.lblChatter;
+            document.getElementById('lblCps').innerText = translation.lblCps;
+            document.getElementById('lblPerfCounters').innerText = translation.lblPerfCounters;
+            document.getElementById('lblSpaceCounter').innerText = translation.lblSpaceCounter;
+            document.getElementById('lblMouseCps').innerText = translation.lblMouseCps;
+            document.getElementById('lblKeyStream').innerText = translation.lblKeyStream;
+            document.getElementById('uiResetBtn').innerText = translation.btnReset;
+            document.getElementById('drawerResetBtn').innerText = translation.btnReset;
+            document.getElementById('modalTitle').innerText = translation.modalTitle;
+            document.getElementById('modalDesc').innerText = translation.modalDesc;
+            document.getElementById('lblDrawerTitle').innerText = translation.drawerTitle;
+            
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            themeBtn.innerText = currentTheme === 'dark' ? translation.nightMode : translation.lightMode;
+            document.getElementById('drawerThemeBtn').innerText = currentTheme === 'dark' ? translation.nightMode : translation.lightMode;
+            
+            viewEngineBtn.innerText = is3DMode ? translation.motion3d : translation.tactical2d;
+            document.getElementById('drawerViewEngineBtn').innerText = is3DMode ? translation.motion3d : translation.tactical2d;
+
+            if (mouseClickTimestamps.length === 0) {
+                document.getElementById('mouseClickArea').innerText = translation.mouseZone;
+            }
+        }
+
+        // 🔊 Professional Web Audio Custom Synth Architecture (30 Custom Switch Profiles)
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         let cachedNoiseBuffer = null;
 
         function buildNoiseBuffer() {
             if (cachedNoiseBuffer) return cachedNoiseBuffer;
             const bufferSize = audioCtx.sampleRate * 0.1;
-            const buffer = audioBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);
             for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
             cachedNoiseBuffer = buffer;
@@ -967,78 +1683,73 @@
                     outputVolume = 0.55; soundDuration = 0.08;
                     break;
                 case 'box-jade':
-                    osc1Type = 'sawtooth'; f1Start = 170; f1End = 1050;
-                    noiseVolume = 0.22; filterType = 'highpass'; filterFreq = 1100; filterQ = 4;
-                    outputVolume = 0.5; soundDuration = 0.06;
+                    osc1Type = 'sawtooth'; f1Start = 190; f1End = 1200;
+                    noiseVolume = 0.22; filterType = 'highpass'; filterFreq = 1000; filterQ = 4;
+                    outputVolume = 0.55; soundDuration = 0.06;
                     break;
                 case 'topre-45g':
-                    osc1Type = 'sine'; f1Start = 85; f1End = 38;
-                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 260; filterQ = 2;
-                    outputVolume = 0.8; soundDuration = 0.14;
+                    osc1Type = 'sine'; f1Start = 90; f1End = 45;
+                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 250; filterQ = 2;
+                    outputVolume = 0.65; soundDuration = 0.11;
                     break;
                 case 'topre-55g':
-                    osc1Type = 'sine'; f1Start = 75; f1End = 32;
-                    noiseVolume = 0.05; filterType = 'lowpass'; filterFreq = 200; filterQ = 2.5;
-                    outputVolume = 0.9; soundDuration = 0.16;
+                    osc1Type = 'sine'; f1Start = 85; f1End = 38;
+                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 210; filterQ = 3;
+                    outputVolume = 0.75; soundDuration = 0.12;
                     break;
                 case 'oil-king':
-                    osc1Type = 'triangle'; f1Start = 105; f1End = 52;
-                    osc2Type = 'sine'; f2Start = 82; f2End = 36;
-                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 390; filterQ = 4.5;
-                    outputVolume = 0.75; soundDuration = 0.11;
+                    osc1Type = 'triangle'; f1Start = 110; f1End = 52;
+                    osc2Type = 'sine'; f2Start = 82; f2End = 34;
+                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 390; filterQ = 4;
+                    outputVolume = 0.68; soundDuration = 0.1;
                     break;
                 case 'yellow-milky':
-                    osc1Type = 'triangle'; f1Start = 122; f1End = 61;
-                    noiseVolume = 0.05; filterType = 'lowpass'; filterFreq = 490; filterQ = 3;
-                    outputVolume = 0.6; soundDuration = 0.095;
+                    osc1Type = 'triangle'; f1Start = 125; f1End = 65;
+                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 510; filterQ = 2.5;
+                    outputVolume = 0.58; soundDuration = 0.085;
                     break;
                 case 'glaze-blue':
-                    osc1Type = 'sine'; f1Start = 155; f1End = 880;
-                    noiseVolume = 0.14; filterType = 'bandpass'; filterFreq = 1300; filterQ = 5;
-                    outputVolume = 0.32; soundDuration = 0.058;
+                    osc1Type = 'triangle'; f1Start = 175; f1End = 850;
+                    noiseVolume = 0.12; filterType = 'bandpass'; filterFreq = 1300; filterQ = 3.5;
+                    outputVolume = 0.35; soundDuration = 0.06;
                     break;
                 case 'gateron-beer':
-                    osc1Type = 'triangle'; f1Start = 155; f1End = 95;
-                    noiseVolume = 0.035; filterType = 'lowpass'; filterFreq = 800; filterQ = 2;
-                    outputVolume = 0.42; soundDuration = 0.065;
+                    osc1Type = 'triangle'; f1Start = 138; f1End = 72;
+                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 620; filterQ = 2.2;
+                    outputVolume = 0.5; soundDuration = 0.075;
                     break;
                 case 'durock-t1':
-                    osc1Type = 'triangle'; f1Start = 130; f1End = 70;
-                    osc2Type = 'sawtooth'; f2Start = 210; f2End = 100;
-                    noiseVolume = 0.055; filterType = 'lowpass'; filterFreq = 550; filterQ = 3;
-                    outputVolume = 0.52; soundDuration = 0.085;
+                    osc1Type = 'triangle'; f1Start = 142; f1End = 78;
+                    osc2Type = 'sawtooth'; f2Start = 230; f2End = 115;
+                    noiseVolume = 0.055; filterType = 'lowpass'; filterFreq = 800; filterQ = 2.8;
+                    outputVolume = 0.52; soundDuration = 0.08;
                     break;
                 case 'holy-panda-x':
-                    osc1Type = 'triangle'; f1Start = 142; f1End = 82;
-                    osc2Type = 'sawtooth'; f2Start = 260; f2End = 120;
-                    noiseVolume = 0.065; filterType = 'lowpass'; filterFreq = 1000; filterQ = 3.2;
-                    outputVolume = 0.52; soundDuration = 0.082;
+                    osc1Type = 'triangle'; f1Start = 148; f1End = 82;
+                    osc2Type = 'sawtooth'; f2Start = 270; f2End = 125;
+                    noiseVolume = 0.065; filterType = 'lowpass'; filterFreq = 1100; filterQ = 3.2;
+                    outputVolume = 0.48; soundDuration = 0.085;
                     break;
                 case 'nk-sherbet':
-                    osc1Type = 'sawtooth'; f1Start = 190; f1End = 1200;
-                    noiseVolume = 0.28; filterType = 'highpass'; filterFreq = 1000; filterQ = 3.5;
-                    outputVolume = 0.62; soundDuration = 0.07;
-                    break;
-                case 'spacebar-heavy':
-                    osc1Type = 'sine'; f1Start = 60; f1End = 25;
-                    osc2Type = 'triangle'; f2Start = 110; f2End = 40;
-                    noiseVolume = 0.05; filterType = 'lowpass'; filterFreq = 180; filterQ = 4;
-                    outputVolume = 1.0; soundDuration = 0.18;
+                    osc1Type = 'sawtooth'; f1Start = 210; f1End = 1350;
+                    noiseVolume = 0.3; filterType = 'highpass'; filterFreq = 1400; filterQ = 5;
+                    outputVolume = 0.5; soundDuration = 0.055;
                     break;
             }
 
+            // Frequency LERP Transitions
             osc1.type = osc1Type;
             osc1.frequency.setValueAtTime(f1Start, timeNow);
             osc1.frequency.exponentialRampToValueAtTime(f1End, timeNow + soundDuration);
 
-            if (f2Start > 0) {
-                osc2.type = osc2Type;
-                osc2.frequency.setValueAtTime(f2Start, timeNow);
+            osc2.type = osc2Type;
+            osc2.frequency.setValueAtTime(f2Start, timeNow);
+            if (f2End > 0) {
                 osc2.frequency.exponentialRampToValueAtTime(f2End, timeNow + soundDuration);
             }
 
             noiseGain.gain.setValueAtTime(noiseVolume, timeNow);
-            noiseGain.gain.exponentialRampToValueAtTime(0.001, timeNow + soundDuration);
+            noiseGain.gain.exponentialRampToValueAtTime(0.01, timeNow + soundDuration);
 
             mainFilter.type = filterType;
             mainFilter.frequency.setValueAtTime(filterFreq, timeNow);
@@ -1047,152 +1758,311 @@
             amplifier.gain.setValueAtTime(outputVolume, timeNow);
             amplifier.gain.exponentialRampToValueAtTime(0.001, timeNow + soundDuration);
 
-            osc1.start(timeNow); osc1.stop(timeNow + soundDuration + 0.02);
-            if (f2Start > 0) { osc2.start(timeNow); osc2.stop(timeNow + soundDuration + 0.02); }
-            noiseNode.start(timeNow); noiseNode.stop(timeNow + soundDuration + 0.02);
+            osc1.start(timeNow);
+            osc2.start(timeNow);
+            noiseNode.start(timeNow);
+
+            osc1.stop(timeNow + soundDuration);
+            osc2.stop(timeNow + soundDuration);
+            noiseNode.stop(timeNow + soundDuration);
         }
 
-        // ⌨️ Operational Hardware Event Drivers
+        // -------------------------------------------------------------------------- 
+        //           PHYSICAL & VIRTUAL KEYBOARD PROCESSING ENGINES                  
+        // -------------------------------------------------------------------------- 
+        const KEY_TRANSLATION_MAP = {
+            "Backquote": { en: "`", th: "ใจ" },
+            "Digit1": { en: "1", th: "ๅ" },
+            "Digit2": { en: "2", th: "ภ" },
+            "Digit3": { en: "3", th: "ถ" },
+            "Digit4": { en: "4", th: "ุ" },
+            "Digit5": { en: "5", th: "ึ" },
+            "Digit6": { en: "6", th: "ุ" },
+            "Digit7": { en: "7", th: "ึ" },
+            "Digit8": { en: "8", th: "ค" },
+            "Digit9": { en: "9", th: "ต" },
+            "Digit0": { en: "0", th: "จ" },
+            "Minus": { en: "-", th: "ข" },
+            "Equal": { en: "=", th: "ช" },
+            "KeyQ": { en: "Q", th: "ๆ" },
+            "KeyW": { en: "W", th: "ไ" },
+            "KeyE": { en: "E", th: "ำ" },
+            "KeyR": { en: "R", th: "พ" },
+            "KeyT": { en: "T", th: "ะ" },
+            "KeyY": { en: "Y", th: "ั" },
+            "KeyU": { en: "U", th: "ี" },
+            "KeyI": { en: "I", th: "ร" },
+            "KeyO": { en: "O", th: "น" },
+            "KeyP": { en: "P", th: "ย" },
+            "BracketLeft": { en: "[", th: "บ" },
+            "BracketRight": { en: "]", th: "ล" },
+            "Backslash": { en: "\\", th: "ฦ" },
+            "KeyA": { en: "A", th: "ฟ" },
+            "KeyS": { en: "S", th: "ห" },
+            "KeyD": { en: "D", th: "ก" },
+            "KeyF": { en: "F", th: "ด" },
+            "KeyG": { en: "G", th: "เ" },
+            "KeyH": { en: "H", th: "้" },
+            "KeyJ": { en: "J", th: "่" },
+            "KeyK": { en: "K", th: "า" },
+            "KeyL": { en: "L", th: "ส" },
+            "Semicolon": { en: ";", th: "ว" },
+            "Quote": { en: "'", th: "ง" },
+            "KeyZ": { en: "Z", th: "ผ" },
+            "KeyX": { en: "X", th: "ป" },
+            "KeyC": { en: "C", th: "แ" },
+            "KeyV": { en: "V", th: "อ" },
+            "KeyB": { en: "B", th: "ิ" },
+            "KeyN": { en: "N", th: "ื" },
+            "KeyM": { en: "M", th: "ท" },
+            "Comma": { en: ",", th: "ม" },
+            "Period": { en: ".", th: "ใ" },
+            "Slash": { en: "/", th: "ฝ" }
+        };
+
         window.addEventListener('keydown', (e) => {
-            if(e.code !== 'F5' && e.code !== 'F12') e.preventDefault();
+            // Prevent standard system events to keep studio responsive
+            if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); }
+            if (e.code === 'Tab') { e.preventDefault(); }
+            if (e.code === 'Backspace' && e.target === document.body) { e.preventDefault(); }
+            if (e.code === 'AltLeft' || e.code === 'AltRight') { e.preventDefault(); }
 
-            const keyCode = e.code;
-            const targetVisualKeys = document.querySelectorAll(`.key[data-code="${keyCode}"]`);
-            const highResTimeNow = performance.now();
+            processIncomingMatrixEvent(e.code, 'down');
+        });
 
-            // 1. Calculate Real-Time Hardware Latency Metrics
-            if (lastInputTime > 0) {
-                const preciseDiff = highResTimeNow - lastInputTime;
-                diagLatency.innerText = `${preciseDiff.toFixed(2)} ms`;
-            }
-            lastInputTime = highResTimeNow;
+        window.addEventListener('keyup', (e) => {
+            processIncomingMatrixEvent(e.code, 'up');
+        });
 
-            // 2. Track Rolling Timestamps for Dynamic Polling/CPS Rates
-            inputTimestamps.push(highResTimeNow);
-            updateKeyboardRollingCalculations(highResTimeNow);
+        function processIncomingMatrixEvent(keyCode, state) {
+            const keysMatchingCode = document.querySelectorAll(`.key[data-code="${keyCode}"]`);
+            if (keysMatchingCode.length === 0) return;
 
-            // 3. Hardware Double-Type / Key Switch Chatter Detector Logic
-            if (keyLastPressedTime[keyCode]) {
-                const chatterInterval = highResTimeNow - keyLastPressedTime[keyCode];
-                if (chatterInterval < doubleTypeThreshold) {
-                    diagChatter.innerText = `BOUNCE: ${keyCode}`;
-                    chatterBox.style.background = '#ff005520';
-                    chatterBox.style.borderColor = '#ff0055';
+            const audioType = document.getElementById('switchSelect').value;
+
+            if (state === 'down') {
+                const timeNow = performance.now();
+                
+                // 1. Double Type & Switch Chatter Diagnosis System
+                if (keyLastPressedTime[keyCode]) {
+                    const diff = timeNow - keyLastPressedTime[keyCode];
+                    if (diff < doubleTypeThreshold && diff > 1) {
+                        diagChatter.innerText = `BOUNCE ON [${keyCode}]!`;
+                        chatterBox.style.background = 'rgba(255, 0, 85, 0.25)';
+                        setTimeout(() => {
+                            diagChatter.innerText = 'CLEAR';
+                            chatterBox.style.background = 'rgba(0,0,0,0.2)';
+                        }, 2500);
+                    }
                 }
-            }
-            keyLastPressedTime[keyCode] = highResTimeNow;
+                keyLastPressedTime[keyCode] = timeNow;
 
-            // Update UI Counters & Track Rollovers
-            let parsedDisplayLabel = e.key === ' ' ? 'SPACE' : e.key.toUpperCase();
-            mLastKey.innerText = parsedDisplayLabel.length > 8 ? parsedDisplayLabel.substring(0,8) : parsedDisplayLabel;
+                // 2. Latency & Polling Rate Estimator
+                if (lastInputTime > 0) {
+                    const latency = timeNow - lastInputTime;
+                    diagLatency.innerText = `${latency.toFixed(2)} ms`;
+                    inputTimestamps.push(timeNow);
+                    if (inputTimestamps.length > 10) inputTimestamps.shift();
+                    
+                    if (inputTimestamps.length > 1) {
+                        let totalDiff = 0;
+                        for (let i = 1; i < inputTimestamps.length; i++) {
+                            totalDiff += (inputTimestamps[i] - inputTimestamps[i-1]);
+                        }
+                        const avg = totalDiff / (inputTimestamps.length - 1);
+                        const rate = Math.round(1000 / avg);
+                        diagPolling.innerText = `${rate} Hz`;
+                    }
+                }
+                lastInputTime = timeNow;
 
-            if (targetVisualKeys.length > 0) {
+                // 3. Typing CPS Speed Analysis Engine
+                typingTimestamps.push(timeNow);
+                const oneSecAgo = timeNow - 1000;
+                typingTimestamps = typingTimestamps.filter(t => t > oneSecAgo);
+                diagCps.innerText = `${typingTimestamps.length.toFixed(1)} /s`;
+
+                // 4. Special Spacebar Analytics Tracker
+                if (keyCode === 'Space') {
+                    spaceCount++;
+                    spaceCounter.innerText = spaceCount;
+                }
+
+                // Play custom audio synthesize profile
                 if (!activeKeys.has(keyCode)) {
-                    activeKeys.add(keyCode);
-                    globalStrokes++;
-                    mPressed.innerText = globalStrokes;
-
-                    if (keyCode === 'Space') {
-                        spaceCount++;
-                        spaceCounter.innerText = spaceCount;
-                    }
-
-                    // Handle Audio Channels
-                    const currentAudioSelection = document.getElementById('switchSelect').value;
-                    if(keyCode === 'Space' && currentAudioSelection !== 'none') {
-                        runAudioSynthesis('spacebar-heavy');
-                    } else {
-                        runAudioSynthesis(currentAudioSelection);
-                    }
-
-                    // Append dynamic structural visual logs to tracking history stream
-                    prependStreamLog(parsedDisplayLabel, keyCode);
+                    runAudioSynthesis(audioType);
                 }
 
-                if (!testedKeys.has(keyCode)) {
-                    testedKeys.add(keyCode);
-                    mRemaining.innerText = Math.max(0, totalUniqueKeys - testedKeys.size);
-                }
+                // Update visual nodes and tracking sets
+                activeKeys.add(keyCode);
+                testedKeys.add(keyCode);
+
+                keysMatchingCode.forEach(el => {
+                    el.classList.add('active');
+                    el.classList.add('tested');
+                });
+
+                // Update Dashboard Metrics
+                mPressed.innerText = testedKeys.size;
+                mLastKey.innerText = keyCode;
+                
+                const remaining = Math.max(0, totalUniqueKeys - testedKeys.size);
+                mRemaining.innerText = remaining;
 
                 if (activeKeys.size > maxNkroDepth) {
                     maxNkroDepth = activeKeys.size;
                     mNkro.innerText = maxNkroDepth;
                 }
 
-                targetVisualKeys.forEach(k => k.classList.add('active', 'tested'));
-            }
-        });
+                // Add operational Stream Logging Node
+                appendLogToStream(keyCode);
 
-        window.addEventListener('keyup', (e) => {
-            const keyCode = e.code;
-            document.querySelectorAll(`.key[data-code="${keyCode}"]`).forEach(k => k.classList.remove('active'));
-            activeKeys.delete(keyCode);
-        });
-
-        // Track & Smooth Rolling Matrices
-        function updateKeyboardRollingCalculations(nowTime) {
-            inputTimestamps = inputTimestamps.filter(t => nowTime - t < 1000);
-            diagCps.innerText = `${inputTimestamps.length}.0 /s`;
-            
-            if (inputTimestamps.length > 1) {
-                let compositeIntervals = 0;
-                for(let idx = 1; idx < inputTimestamps.length; idx++) {
-                    compositeIntervals += (inputTimestamps[idx] - inputTimestamps[idx-1]);
-                }
-                const averageGap = compositeIntervals / (inputTimestamps.length - 1);
-                const computedHz = averageGap > 0 ? Math.round(1000 / averageGap) : 0;
-                diagPolling.innerText = `${Math.min(computedHz, 1000)} Hz`;
+            } else if (state === 'up') {
+                activeKeys.delete(keyCode);
+                keysMatchingCode.forEach(el => el.classList.remove('active'));
             }
         }
 
-        function prependStreamLog(label, code) {
-            const rowElement = document.createElement('div');
-            rowElement.className = 'history-item';
-            rowElement.innerHTML = `<span class="code">${label}</span><span class="time">${code}</span>`;
-            historyStream.insertBefore(rowElement, historyStream.firstChild);
-            if (historyStream.children.length > 25) {
+        // Mouse click pointer bindings for visual/audio actions
+        function bindKeyPointerEvents() {
+            const allKeys = document.querySelectorAll('.key[data-code]');
+            allKeys.forEach(keyNode => {
+                const code = keyNode.getAttribute('data-code');
+                if (code.startsWith('Spacer')) return;
+
+                // Mouse Drag Down & Up Processing
+                keyNode.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    processIncomingMatrixEvent(code, 'down');
+                });
+                
+                keyNode.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    processIncomingMatrixEvent(code, 'up');
+                });
+
+                keyNode.addEventListener('mouseleave', (e) => {
+                    if (activeKeys.has(code)) {
+                        processIncomingMatrixEvent(code, 'up');
+                    }
+                });
+
+                // Mobile Touch support bindings
+                keyNode.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    processIncomingMatrixEvent(code, 'down');
+                });
+
+                keyNode.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    processIncomingMatrixEvent(code, 'up');
+                });
+            });
+        }
+
+        // Live Log stream writer
+        function appendLogToStream(keyCode) {
+            const rowItem = document.createElement('div');
+            rowItem.className = 'history-item';
+            
+            const spanCode = document.createElement('span');
+            spanCode.className = 'code';
+            
+            // Localized Key name displays
+            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
+            let keyRepresentation = keyCode;
+            if (KEY_TRANSLATION_MAP[keyCode]) {
+                keyRepresentation = KEY_TRANSLATION_MAP[keyCode][currentLang] || keyCode;
+            }
+
+            spanCode.innerText = `[${keyRepresentation}]`;
+
+            const spanTime = document.createElement('span');
+            spanTime.className = 'time';
+            const now = new Date();
+            spanTime.innerText = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${(now.getMilliseconds() / 10).toFixed(0).padStart(2, '0')}`;
+
+            rowItem.appendChild(spanCode);
+            rowItem.appendChild(spanTime);
+
+            historyStream.insertBefore(rowItem, historyStream.firstChild);
+
+            // Keep memory footprint lightweight
+            if (historyStream.children.length > 50) {
                 historyStream.removeChild(historyStream.lastChild);
             }
         }
 
-        // 🖱️ Mouse CPS Engine Interface Performance Drivers
+        // High-speed Dedicated Mouse CPS Engine
         const mouseClickArea = document.getElementById('mouseClickArea');
-        mouseClickArea.addEventListener('mousedown', (event) => {
-            event.preventDefault();
-            const mouseNow = performance.now();
-            mouseClickTimestamps.push(mouseNow);
+        mouseClickArea.addEventListener('mousedown', (e) => {
+            e.preventDefault();
             
-            // Calculate Active Window Matrix
-            mouseClickTimestamps = mouseClickTimestamps.filter(t => mouseNow - t < 1000);
-            const activeCps = mouseClickTimestamps.length;
-            if (activeCps > maxMouseCps) {
-                maxMouseCps = activeCps;
+            const audioType = document.getElementById('switchSelect').value;
+            runAudioSynthesis(audioType);
+
+            const timeNow = performance.now();
+            mouseClickTimestamps.push(timeNow);
+
+            const oneSecAgo = timeNow - 1000;
+            mouseClickTimestamps = mouseClickTimestamps.filter(t => t > oneSecAgo);
+
+            const currentCps = mouseClickTimestamps.length;
+            if (currentCps > maxMouseCps) {
+                maxMouseCps = currentCps;
                 mouseCpsDisplay.innerText = maxMouseCps.toFixed(1);
             }
-            mouseClickArea.innerText = `INSTANT MOUSE CPS: ${activeCps}`;
+
+            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
+            mouseClickArea.innerText = currentLang === 'th' ? `ความเร็วอินพุต: ${currentCps} CPS` : `Current click rate: ${currentCps} CPS`;
+
+            mouseClickArea.style.borderColor = 'var(--key-text)';
+            setTimeout(() => {
+                mouseClickArea.style.borderColor = 'var(--glass-border)';
+            }, 100);
         });
 
+        // 🧹 Wipe matrix state clean
         function resetAllEngines() {
-            document.querySelectorAll('.key').forEach(k => k.classList.remove('tested', 'active'));
-            testedKeys.clear(); activeKeys.clear();
-            globalStrokes = maxNkroDepth = spaceCount = maxMouseCps = 0;
-            mPressed.innerText = '0'; mNkro.innerText = '0'; spaceCounter.innerText = '0'; mouseCpsDisplay.innerText = '0.0';
-            mLastKey.innerText = '-'; mRemaining.innerText = totalUniqueKeys;
-            diagLatency.innerText = '0.00 ms'; diagPolling.innerText = '0 Hz'; diagCps.innerText = '0.0 /s';
-            diagChatter.innerText = 'CLEAR'; chatterBox.style.background = 'rgba(0,0,0,0.2)'; chatterBox.style.borderColor = 'var(--glass-border)';
-            historyStream.innerHTML = ''; mouseClickArea.innerText = 'CLICK HERE TO TEST MOUSE CPS';
-            
-            // Reset Select Dropdowns
-            document.getElementById('profileSelect').value = 'cherry';
-            document.getElementById('switchSelect').value = 'creamy-linear';
-            document.getElementById('themeSelect').value = 'laser';
-            changeProfile();
-            changeThemeSet();
+            testedKeys.clear();
+            activeKeys.clear();
+            maxNkroDepth = 0;
+            spaceCount = 0;
+            maxMouseCps = 0.0;
+            keyLastPressedTime = {};
+            inputTimestamps = [];
+            typingTimestamps = [];
+            mouseClickTimestamps = [];
+            lastInputTime = 0;
+
+            const allKeys = document.querySelectorAll('.key');
+            allKeys.forEach(el => {
+                el.classList.remove('active');
+                el.classList.remove('tested');
+            });
+
+            mPressed.innerText = "0";
+            mLastKey.innerText = "-";
+            mRemaining.innerText = totalUniqueKeys;
+            mNkro.innerText = "0";
+            spaceCounter.innerText = "0";
+            mouseCpsDisplay.innerText = "0.0";
+
+            diagLatency.innerText = "0.00 ms";
+            diagPolling.innerText = "0 Hz";
+            diagCps.innerText = "0.0 /s";
+
+            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
+            mouseClickArea.innerText = UI_LOCALIZATION_DICTIONARY[currentLang].mouseZone;
+
+            historyStream.innerHTML = '';
         }
 
-        // Initialize defaults on script mount
-        changeProfile();
-        changeThemeSet();
+        // Initialize Keyboard engine on DOM ready
+        window.addEventListener('DOMContentLoaded', () => {
+            changeKeyboardLayout();
+            executeWebTranslation('th'); // Default localized platform language
+        });
     </script>
 </body>
 </html>
