@@ -234,7 +234,7 @@
             --key-text: #e5c158; --key-depth: #250000; --modifier-text: #e5c158;
             --key-active-bg: linear-gradient(180deg, #e5c158 0%, #bca142 100%);
             --key-active-glow: 0 0 30px rgba(229, 193, 88, 0.8);
-            --modifier-bg: linear-gradient(180deg, #26211d 0%, #171412 100%);
+            --modifier-bg: linear-gradient(180deg, #26211d 0%, #171412 10026211d);
         }
         [data-theme-set="blue-samurai"] {
             --case-bg: linear-gradient(180deg, #00122e 0%, #000714 100%); --case-border: #002257;
@@ -394,7 +394,7 @@
         .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; }
         .metric-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 15px; text-align: center; }
         .metric-card h4 { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
-        .metric-card p { font-family: 'Orbitron', sans-serif; font-size: 1.6rem; font-weight: 900; color: var(--key-text); }
+        .metric-card p { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; color: var(--key-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .metric-card.alert p { color: #ff0055; }
 
         /* Diagnostics Control Center */
@@ -423,7 +423,7 @@
         
         /* 3D Case */
         .keyboard {
-            --key-sz: min(44px, 3.2cqw); 
+            --key-sz: min(42px, 3.0cqw); 
             background: var(--case-bg); 
             padding: calc(var(--key-sz) * 0.45); 
             border-radius: calc(var(--key-sz) * 0.35); 
@@ -490,7 +490,7 @@
             box-shadow: 0 calc(var(--key-sz) * 0.02) 0 var(--key-depth), var(--key-active-glow) !important;
             background: var(--key-active-bg) !important; color: #fff !important;
         }
-        .key.tested { filter: drop-shadow(0 0 2px var(--key-text)); border-color: rgba(255,255,255,0.4); }
+        .key.tested { filter: drop-shadow(0 0 2px var(--key-text)); border-color: rgba(255,255,255,0.4); opacity: 0.95; }
         .key.modifier { background: var(--modifier-bg); color: var(--modifier-text); }
 
         /* Proportional Sizing Matrix */
@@ -658,7 +658,7 @@
                 grid-template-columns: 1fr 1fr;
             }
             .metric-card p {
-                font-size: 1.2rem;
+                font-size: 1.1rem;
             }
         }
 
@@ -1249,6 +1249,9 @@
         let targetX = 0, targetY = 0;
         const lerpFactor = 0.07;
 
+        // Audio Synthesis Context Instance
+        let audioCtx = null;
+
         const kbdWrapper = document.getElementById('kbdWrapper');
         const viewEngineBtn = document.getElementById('viewEngineBtn');
         const themeBtn = document.getElementById('themeBtn');
@@ -1388,104 +1391,119 @@
             document.getElementById('drawerLayoutSelect').value = selectedLayout;
             document.documentElement.setAttribute('data-layout', selectedLayout);
             
+            const target = document.getElementById('dynamicKeyboardTarget');
+            target.innerHTML = ''; // Clear previous render tree
+            
             const layoutData = LAYOUT_DATABASE[selectedLayout];
-            const targetContainer = document.getElementById('dynamicKeyboardTarget');
-            targetContainer.innerHTML = ''; // Wipe out existing content
+            if (!layoutData) return;
 
-            // 1. Structural Alpha Matrix Render Block
-            if (layoutData.alpha && layoutData.alpha.length > 0) {
-                const alphaCluster = document.createElement('div');
-                alphaCluster.className = 'matrix-alpha';
-                layoutData.alpha.forEach((rowArr, rowIndex) => {
-                    const rowDiv = document.createElement('div');
-                    rowDiv.className = 'row';
-                    // Apply visual spacing beneath the F-Row for TKL and Full-size models
-                    if (rowIndex === 0 && (selectedLayout === "80" || selectedLayout === "100")) {
-                        rowDiv.style.marginBottom = "calc(var(--key-sz) * 0.4)";
-                    }
-                    rowArr.forEach(keyObj => {
-                        rowDiv.appendChild(buildKeyDomNode(keyObj));
+            // Compute total amount of key elements to verify remaining counters
+            totalUniqueKeys = 0;
+            const countKeys = (arr) => {
+                arr.forEach(row => {
+                    row.forEach(k => {
+                        if (k.code && !k.code.startsWith('Spacer')) totalUniqueKeys++;
                     });
-                    alphaCluster.appendChild(rowDiv);
                 });
-                targetContainer.appendChild(alphaCluster);
-            }
+            };
+            countKeys(layoutData.alpha);
+            countKeys(layoutData.nav);
+            countKeys(layoutData.numpad);
 
-            // 2. Structural Nav Cluster Matrix Render Block
+            mRemaining.innerText = totalUniqueKeys - testedKeys.size;
+
+            // 1. Create Alpha Cluster Sub-wrapper
+            const alphaCluster = document.createElement('div');
+            alphaCluster.className = 'matrix-alpha';
+            layoutData.alpha.forEach(rowArr => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'row';
+                rowArr.forEach(keyObj => {
+                    rowDiv.appendChild(createKeycapElement(keyObj));
+                });
+                alphaCluster.appendChild(rowDiv);
+            });
+            target.appendChild(alphaCluster);
+
+            // 2. Create Navigation Cluster Sub-wrapper (if exist)
             if (layoutData.nav && layoutData.nav.length > 0) {
                 const navCluster = document.createElement('div');
                 navCluster.className = 'matrix-nav';
-                layoutData.nav.forEach((rowArr, rowIndex) => {
+                layoutData.nav.forEach(rowArr => {
                     const rowDiv = document.createElement('div');
                     rowDiv.className = 'row';
-                    // Match the visual height gap of the main alpha block F-Row
-                    if (rowIndex === 0 && (selectedLayout === "80" || selectedLayout === "100")) {
-                        rowDiv.style.marginBottom = "calc(var(--key-sz) * 0.4)";
-                    }
                     rowArr.forEach(keyObj => {
-                        rowDiv.appendChild(buildKeyDomNode(keyObj));
+                        rowDiv.appendChild(createKeycapElement(keyObj));
                     });
                     navCluster.appendChild(rowDiv);
                 });
-                targetContainer.appendChild(navCluster);
+                target.appendChild(navCluster);
             }
 
-            // 3. Structural Numeric Keypad Matrix Render Block
+            // 3. Create Numpad Cluster Sub-wrapper (if exist)
             if (layoutData.numpad && layoutData.numpad.length > 0) {
                 const numpadCluster = document.createElement('div');
                 numpadCluster.className = 'matrix-numpad';
-                layoutData.numpad.forEach((rowArr, rowIndex) => {
+                layoutData.numpad.forEach(rowArr => {
                     const rowDiv = document.createElement('div');
                     rowDiv.className = 'row';
-                    // Space F-Row level on 100% numpads as well (same baseline height)
-                    if (rowIndex === 0 && selectedLayout === "100") {
-                        rowDiv.style.marginBottom = "calc(var(--key-sz) * 0.4)";
-                    }
                     rowArr.forEach(keyObj => {
-                        rowDiv.appendChild(buildKeyDomNode(keyObj));
+                        numpadCluster.appendChild(createKeycapElement(keyObj));
                     });
-                    numpadCluster.appendChild(rowDiv);
                 });
-                targetContainer.appendChild(numpadCluster);
+                target.appendChild(numpadCluster);
             }
 
-            // Re-evaluate current metrics targets
-            totalUniqueKeys = document.querySelectorAll('.key[data-code]:not([data-code^="Spacer"])').length;
-            testedKeys.clear();
-            activeKeys.clear();
-            mRemaining.innerText = totalUniqueKeys;
-            mPressed.innerText = "0";
-            mLastKey.innerText = "-";
-            mNkro.innerText = "0";
-            maxNkroDepth = 0;
-
-            // Re-apply visual bindings to newly injected elements
-            bindKeyPointerEvents();
+            // Apply Tested CSS Classes to already tested keys in newly rendered layout
+            testedKeys.forEach(code => {
+                const keyEl = document.querySelector(`[data-code="${code}"]`);
+                if (keyEl) keyEl.classList.add('tested');
+            });
         }
 
-        function buildKeyDomNode(keyObj) {
-            const keyElement = document.createElement('div');
+        // Factory Element Instantiation Node
+        function createKeycapElement(keyObj) {
+            const keyDiv = document.createElement('div');
+            keyDiv.className = 'key';
             if (keyObj.class) {
-                keyElement.className = 'key ' + keyObj.class;
-            } else {
-                keyElement.className = 'key';
+                keyDiv.className += ' ' + keyObj.class;
             }
             if (keyObj.style) {
-                keyElement.setAttribute('style', keyObj.style);
+                keyDiv.setAttribute('style', keyObj.style);
             }
-            keyElement.setAttribute('data-code', keyObj.code);
+            keyDiv.setAttribute('data-code', keyObj.code);
+            keyDiv.setAttribute('data-en', keyObj.en);
+            keyDiv.setAttribute('data-th', keyObj.th);
 
             const spanEn = document.createElement('span');
             spanEn.className = 'legend-en';
             spanEn.innerText = keyObj.en;
+            keyDiv.appendChild(spanEn);
 
             const spanTh = document.createElement('span');
             spanTh.className = 'legend-th';
             spanTh.innerText = keyObj.th;
+            keyDiv.appendChild(spanTh);
 
-            keyElement.appendChild(spanEn);
-            keyElement.appendChild(spanTh);
-            return keyElement;
+            // Hover and touch simulate trigger support
+            keyDiv.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                simulateKeyInput(keyObj.code, true);
+            });
+            keyDiv.addEventListener('mouseup', (e) => {
+                e.preventDefault();
+                simulateKeyInput(keyObj.code, false);
+            });
+            keyDiv.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                simulateKeyInput(keyObj.code, true);
+            });
+            keyDiv.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                simulateKeyInput(keyObj.code, false);
+            });
+
+            return keyDiv;
         }
 
         function changeKeymapLegend() {
@@ -1495,574 +1513,490 @@
         }
 
         // -------------------------------------------------------------------------- 
-        //             GLOBAL WEBSITE WEB MODAL TRANSLATION ENGINE                   
+        //           PHYSICAL HARMONIC HARDWARE KEYBOARD SOUND SYNTHESIZER           
         // -------------------------------------------------------------------------- 
-        function openTranslationModal() {
-            document.getElementById('translationModal').classList.add('open');
-        }
-
-        function executeWebTranslation(langCode) {
-            document.documentElement.setAttribute('data-lang', langCode);
-            document.getElementById('translationModal').classList.remove('open');
-            
-            const translation = UI_LOCALIZATION_DICTIONARY[langCode];
-            
-            // Translate TextNodes
-            document.getElementById('uiHeader').innerHTML = translation.title;
-            document.getElementById('lblPressed').innerText = translation.lblPressed;
-            document.getElementById('lblLastKey').innerText = translation.lblLastKey;
-            document.getElementById('lblRemaining').innerText = translation.lblRemaining;
-            document.getElementById('lblNkro').innerText = translation.lblNkro;
-            document.getElementById('lblDiagTitle').innerText = translation.lblDiagTitle;
-            document.getElementById('lblLatency').innerText = translation.lblLatency;
-            document.getElementById('lblPolling').innerText = translation.lblPolling;
-            document.getElementById('lblChatter').innerText = translation.lblChatter;
-            document.getElementById('lblCps').innerText = translation.lblCps;
-            document.getElementById('lblPerfCounters').innerText = translation.lblPerfCounters;
-            document.getElementById('lblSpaceCounter').innerText = translation.lblSpaceCounter;
-            document.getElementById('lblMouseCps').innerText = translation.lblMouseCps;
-            document.getElementById('lblKeyStream').innerText = translation.lblKeyStream;
-            document.getElementById('uiResetBtn').innerText = translation.btnReset;
-            document.getElementById('drawerResetBtn').innerText = translation.btnReset;
-            document.getElementById('modalTitle').innerText = translation.modalTitle;
-            document.getElementById('modalDesc').innerText = translation.modalDesc;
-            document.getElementById('lblDrawerTitle').innerText = translation.drawerTitle;
-            
-            const currentTheme = document.documentElement.getAttribute('data-theme');
-            themeBtn.innerText = currentTheme === 'dark' ? translation.nightMode : translation.lightMode;
-            document.getElementById('drawerThemeBtn').innerText = currentTheme === 'dark' ? translation.nightMode : translation.lightMode;
-            
-            viewEngineBtn.innerText = is3DMode ? translation.motion3d : translation.tactical2d;
-            document.getElementById('drawerViewEngineBtn').innerText = is3DMode ? translation.motion3d : translation.tactical2d;
-
-            if (mouseClickTimestamps.length === 0) {
-                document.getElementById('mouseClickArea').innerText = translation.mouseZone;
-            }
-        }
-
-        // 🔊 Professional Web Audio Custom Synth Architecture (30 Custom Switch Profiles)
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        let cachedNoiseBuffer = null;
-
-        function buildNoiseBuffer() {
-            if (cachedNoiseBuffer) return cachedNoiseBuffer;
-            const bufferSize = audioCtx.sampleRate * 0.1;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
-            cachedNoiseBuffer = buffer;
-            return cachedNoiseBuffer;
-        }
-
-        function runAudioSynthesis(type) {
+        function playHardwareSwitchSound(type) {
             if (type === 'none') return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            // Lazy load Audio Context after interaction
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
 
-            const timeNow = audioCtx.currentTime;
-            const osc1 = audioCtx.createOscillator();
-            const osc2 = audioCtx.createOscillator();
-            const noiseNode = audioCtx.createBufferSource();
-            const mainFilter = audioCtx.createBiquadFilter();
-            const amplifier = audioCtx.createGain();
-
-            osc1.connect(mainFilter); osc2.connect(mainFilter);
-            noiseNode.buffer = buildNoiseBuffer();
-
-            const noiseGain = audioCtx.createGain();
-            noiseNode.connect(noiseGain); noiseGain.connect(mainFilter);
-            mainFilter.connect(amplifier); amplifier.connect(audioCtx.destination);
-
-            let osc1Type = 'sine', osc2Type = 'sine', f1Start = 120, f1End = 40, f2Start = 0, f2End = 0;
-            let noiseVolume = 0, filterType = 'lowpass', filterFreq = 1000, filterQ = 1;
-            let outputVolume = 0.4, soundDuration = 0.08;
-
+            const now = audioCtx.currentTime;
+            
             switch (type) {
                 case 'creamy-linear':
-                    osc1Type = 'triangle'; f1Start = 115; f1End = 55;
-                    osc2Type = 'sine'; f2Start = 85; f2End = 30;
-                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 420; filterQ = 3;
-                    outputVolume = 0.6; soundDuration = 0.09;
+                    // Low resonant solid creamy pop sound
+                    synthesizeCustomThock(110, 0.04, 0.03, 1400);
                     break;
                 case 'thock-heavy':
-                    osc1Type = 'sine'; f1Start = 78; f1End = 35;
-                    noiseVolume = 0.02; filterType = 'lowpass'; filterFreq = 220; filterQ = 5;
-                    outputVolume = 0.8; soundDuration = 0.13;
+                    // Deep, heavy baritone, organic gasket mount sound
+                    synthesizeCustomThock(75, 0.08, 0.06, 600);
                     break;
                 case 'holy-panda':
-                    osc1Type = 'triangle'; f1Start = 150; f1End = 85;
-                    osc2Type = 'sawtooth'; f2Start = 280; f2End = 130;
-                    noiseVolume = 0.07; filterType = 'lowpass'; filterFreq = 1200; filterQ = 3;
-                    outputVolume = 0.5; soundDuration = 0.08;
+                    // Dual-stage sharp tactile bump sound
+                    synthesizeCustomThock(185, 0.02, 0.015, 2500);
+                    setTimeout(() => synthesizeCustomThock(150, 0.05, 0.03, 1600), 12);
                     break;
                 case 'blue':
-                    osc1Type = 'triangle'; f1Start = 160; f1End = 900;
-                    noiseVolume = 0.15; filterType = 'highpass'; filterFreq = 1200;
-                    outputVolume = 0.25; soundDuration = 0.05;
+                    // Classic snappy microswitch high pitch clicky
+                    synthesizeCustomClick(2200, 0.012, 0.01);
+                    synthesizeCustomThock(160, 0.03, 0.02, 3000);
                     break;
                 case 'box-navy':
-                    osc1Type = 'sawtooth'; f1Start = 180; f1End = 1100;
-                    noiseVolume = 0.25; filterType = 'highpass'; filterFreq = 900; filterQ = 3;
-                    outputVolume = 0.6; soundDuration = 0.065;
+                    // Extremely heavy metal click bar sound
+                    synthesizeCustomClick(1800, 0.022, 0.012);
+                    synthesizeCustomThock(90, 0.06, 0.045, 1200);
                     break;
                 case 'alpacas':
-                    osc1Type = 'triangle'; f1Start = 130; f1End = 65;
-                    osc2Type = 'sine'; f2Start = 90; f2End = 40;
-                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 500; filterQ = 2;
-                    outputVolume = 0.55; soundDuration = 0.08;
+                    // Extremely high speed high-pitched clacky linear sound
+                    synthesizeCustomThock(145, 0.03, 0.02, 2800);
                     break;
                 case 'gateron-ink-black':
-                    osc1Type = 'triangle'; f1Start = 100; f1End = 50;
-                    osc2Type = 'sine'; f2Start = 80; f2End = 35;
-                    noiseVolume = 0.025; filterType = 'lowpass'; filterFreq = 380; filterQ = 4;
-                    outputVolume = 0.7; soundDuration = 0.11;
+                    // Premium deep plastic thocky acoustic linear sound
+                    synthesizeCustomThock(95, 0.05, 0.04, 1100);
                     break;
                 case 'cherry-brown':
-                    osc1Type = 'triangle'; f1Start = 135; f1End = 80;
-                    noiseVolume = 0.05; filterType = 'lowpass'; filterFreq = 650; filterQ = 1.5;
-                    outputVolume = 0.45; soundDuration = 0.075;
+                    // Soft sandy slight tactile bump pop sound
+                    synthesizeCustomThock(150, 0.045, 0.035, 1800);
                     break;
                 case 'cherry-red':
-                    osc1Type = 'triangle'; f1Start = 125; f1End = 70;
-                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 550; filterQ = 2;
-                    outputVolume = 0.48; soundDuration = 0.08;
+                    // Traditional standard acoustic desktop linear sound
+                    synthesizeCustomThock(130, 0.035, 0.025, 2000);
                     break;
                 case 'cherry-blue':
-                    osc1Type = 'sine'; f1Start = 200; f1End = 1000;
-                    noiseVolume = 0.18; filterType = 'bandpass'; filterFreq = 1500; filterQ = 4;
-                    outputVolume = 0.3; soundDuration = 0.055;
+                    // Standard desktop blue click sound
+                    synthesizeCustomClick(2100, 0.015, 0.01);
+                    synthesizeCustomThock(150, 0.035, 0.025, 2500);
                     break;
                 case 'boba-u4t':
-                    osc1Type = 'triangle'; f1Start = 110; f1End = 45;
-                    osc2Type = 'sawtooth'; f2Start = 200; f2End = 80;
-                    noiseVolume = 0.06; filterType = 'lowpass'; filterFreq = 300; filterQ = 6;
-                    outputVolume = 0.75; soundDuration = 0.12;
+                    // Deep dish premium tactile heavy d-bump sound
+                    synthesizeCustomThock(100, 0.06, 0.04, 1300);
+                    setTimeout(() => synthesizeCustomThock(80, 0.06, 0.04, 900), 10);
                     break;
                 case 'zealio-v2':
-                    osc1Type = 'triangle'; f1Start = 140; f1End = 75;
-                    osc2Type = 'sawtooth'; f2Start = 240; f2End = 110;
-                    noiseVolume = 0.05; filterType = 'lowpass'; filterFreq = 750; filterQ = 3;
-                    outputVolume = 0.5; soundDuration = 0.085;
+                    // Crisp sharp dynamic tactility pop sound
+                    synthesizeCustomThock(170, 0.04, 0.025, 2200);
                     break;
                 case 'novelkeys-cream':
-                    osc1Type = 'triangle'; f1Start = 120; f1End = 60;
-                    noiseVolume = 0.06; filterType = 'lowpass'; filterFreq = 460; filterQ = 2.5;
-                    outputVolume = 0.65; soundDuration = 0.1;
+                    // Dry full-POM plastic linear scraping clack sound
+                    synthesizeCustomThock(125, 0.038, 0.028, 1600);
                     break;
                 case 'banana-split':
-                    osc1Type = 'triangle'; f1Start = 140; f1End = 70;
-                    osc2Type = 'sine'; f2Start = 100; f2End = 50;
-                    noiseVolume = 0.035; filterType = 'lowpass'; filterFreq = 580; filterQ = 2.2;
-                    outputVolume = 0.6; soundDuration = 0.075;
+                    // Smooth, bright, highly pop-acoustic sound
+                    synthesizeCustomThock(155, 0.032, 0.022, 2900);
                     break;
                 case 'tangerine':
-                    osc1Type = 'triangle'; f1Start = 150; f1End = 75;
-                    osc2Type = 'sine'; f2Start = 110; f2End = 55;
-                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 600; filterQ = 2;
-                    outputVolume = 0.58; soundDuration = 0.07;
+                    // High-pitched glassy UHMWPE housing pop sound
+                    synthesizeCustomThock(165, 0.028, 0.018, 3200);
                     break;
                 case 'lavender-purple':
-                    osc1Type = 'triangle'; f1Start = 145; f1End = 80;
-                    noiseVolume = 0.045; filterType = 'lowpass'; filterFreq = 700; filterQ = 2;
-                    outputVolume = 0.45; soundDuration = 0.07;
+                    // Snappy light-tactility satisfying clack sound
+                    synthesizeCustomThock(135, 0.042, 0.032, 2400);
                     break;
                 case 'aqua-king':
-                    osc1Type = 'triangle'; f1Start = 120; f1End = 58;
-                    osc2Type = 'sine'; f2Start = 95; f2End = 42;
-                    noiseVolume = 0.02; filterType = 'lowpass'; filterFreq = 480; filterQ = 3.5;
-                    outputVolume = 0.6; soundDuration = 0.09;
+                    // Highly dampened polycarb silent wet linear sound
+                    synthesizeCustomThock(105, 0.035, 0.03, 950);
                     break;
                 case 'silent-black':
-                    osc1Type = 'triangle'; f1Start = 90; f1End = 50;
-                    noiseVolume = 0.01; filterType = 'lowpass'; filterFreq = 200; filterQ = 1;
-                    outputVolume = 0.3; soundDuration = 0.07;
+                    // Extreme dampening switch pad hum sound
+                    synthesizeCustomThock(85, 0.025, 0.02, 450);
                     break;
                 case 'tealios-v2':
-                    osc1Type = 'triangle'; f1Start = 135; f1End = 68;
-                    osc2Type = 'sine'; f2Start = 105; f2End = 48;
-                    noiseVolume = 0.025; filterType = 'lowpass'; filterFreq = 530; filterQ = 2.5;
-                    outputVolume = 0.55; soundDuration = 0.08;
+                    // High-pitched highly crisp standard polycarbonate sound
+                    synthesizeCustomThock(150, 0.03, 0.02, 2750);
                     break;
                 case 'box-jade':
-                    osc1Type = 'sawtooth'; f1Start = 190; f1End = 1200;
-                    noiseVolume = 0.22; filterType = 'highpass'; filterFreq = 1000; filterQ = 4;
-                    outputVolume = 0.55; soundDuration = 0.06;
+                    // Thick crisp light bar clicky sound
+                    synthesizeCustomClick(2400, 0.014, 0.009);
+                    synthesizeCustomThock(135, 0.03, 0.02, 2100);
                     break;
                 case 'topre-45g':
-                    osc1Type = 'sine'; f1Start = 90; f1End = 45;
-                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 250; filterQ = 2;
-                    outputVolume = 0.65; soundDuration = 0.11;
+                    // Dynamic magnetic capacitance heavy cup thud sound
+                    synthesizeCustomThock(68, 0.085, 0.075, 450);
                     break;
                 case 'topre-55g':
-                    osc1Type = 'sine'; f1Start = 85; f1End = 38;
-                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 210; filterQ = 3;
-                    outputVolume = 0.75; soundDuration = 0.12;
+                    // Extremely heavy magnetic capacitance cup deep thud sound
+                    synthesizeCustomThock(55, 0.095, 0.085, 380);
                     break;
                 case 'oil-king':
-                    osc1Type = 'triangle'; f1Start = 110; f1End = 52;
-                    osc2Type = 'sine'; f2Start = 82; f2End = 34;
-                    noiseVolume = 0.03; filterType = 'lowpass'; filterFreq = 390; filterQ = 4;
-                    outputVolume = 0.68; soundDuration = 0.1;
+                    // Factory deep lubed oily deep linear sound
+                    synthesizeCustomThock(98, 0.048, 0.038, 1150);
                     break;
                 case 'yellow-milky':
-                    osc1Type = 'triangle'; f1Start = 125; f1End = 65;
-                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 510; filterQ = 2.5;
-                    outputVolume = 0.58; soundDuration = 0.085;
+                    // Classic budget buttery smooth linear sound
+                    synthesizeCustomThock(120, 0.04, 0.03, 1750);
                     break;
                 case 'glaze-blue':
-                    osc1Type = 'triangle'; f1Start = 175; f1End = 850;
-                    noiseVolume = 0.12; filterType = 'bandpass'; filterFreq = 1300; filterQ = 3.5;
-                    outputVolume = 0.35; soundDuration = 0.06;
+                    // Delicate vintage light clicky sound
+                    synthesizeCustomClick(1900, 0.018, 0.011);
+                    synthesizeCustomThock(140, 0.04, 0.03, 2300);
                     break;
                 case 'gateron-beer':
-                    osc1Type = 'triangle'; f1Start = 138; f1End = 72;
-                    noiseVolume = 0.04; filterType = 'lowpass'; filterFreq = 620; filterQ = 2.2;
-                    outputVolume = 0.5; soundDuration = 0.075;
+                    // Premium light tactile hollow feedback sound
+                    synthesizeCustomThock(115, 0.055, 0.045, 1550);
                     break;
                 case 'durock-t1':
-                    osc1Type = 'triangle'; f1Start = 142; f1End = 78;
-                    osc2Type = 'sawtooth'; f2Start = 230; f2End = 115;
-                    noiseVolume = 0.055; filterType = 'lowpass'; filterFreq = 800; filterQ = 2.8;
-                    outputVolume = 0.52; soundDuration = 0.08;
+                    // Classic sharp mid-tactile pop sound
+                    synthesizeCustomThock(138, 0.048, 0.035, 2150);
                     break;
                 case 'holy-panda-x':
-                    osc1Type = 'triangle'; f1Start = 148; f1End = 82;
-                    osc2Type = 'sawtooth'; f2Start = 270; f2End = 125;
-                    noiseVolume = 0.065; filterType = 'lowpass'; filterFreq = 1100; filterQ = 3.2;
-                    outputVolume = 0.48; soundDuration = 0.085;
+                    // Redesigned modern high profile tactile bump pop sound
+                    synthesizeCustomThock(158, 0.045, 0.03, 2350);
                     break;
                 case 'nk-sherbet':
-                    osc1Type = 'sawtooth'; f1Start = 210; f1End = 1350;
-                    noiseVolume = 0.3; filterType = 'highpass'; filterFreq = 1400; filterQ = 5;
-                    outputVolume = 0.5; soundDuration = 0.055;
+                    // Aggressive click bar heavy switch sound
+                    synthesizeCustomClick(1600, 0.026, 0.015);
+                    synthesizeCustomThock(110, 0.06, 0.04, 1500);
                     break;
             }
+        }
 
-            // Frequency LERP Transitions
-            osc1.type = osc1Type;
-            osc1.frequency.setValueAtTime(f1Start, timeNow);
-            osc1.frequency.exponentialRampToValueAtTime(f1End, timeNow + soundDuration);
+        // Physical Sinusoid Low-Pass Thock Synthesizer Engine
+        function synthesizeCustomThock(baseFreq, duration, decayTime, filterFreq) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
 
-            osc2.type = osc2Type;
-            osc2.frequency.setValueAtTime(f2Start, timeNow);
-            if (f2End > 0) {
-                osc2.frequency.exponentialRampToValueAtTime(f2End, timeNow + soundDuration);
-            }
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.4, audioCtx.currentTime + duration);
 
-            noiseGain.gain.setValueAtTime(noiseVolume, timeNow);
-            noiseGain.gain.exponentialRampToValueAtTime(0.01, timeNow + soundDuration);
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(filterFreq, audioCtx.currentTime);
+            filter.Q.setValueAtTime(4.0, audioCtx.currentTime);
 
-            mainFilter.type = filterType;
-            mainFilter.frequency.setValueAtTime(filterFreq, timeNow);
-            mainFilter.Q.setValueAtTime(filterQ, timeNow);
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
 
-            amplifier.gain.setValueAtTime(outputVolume, timeNow);
-            amplifier.gain.exponentialRampToValueAtTime(0.001, timeNow + soundDuration);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
 
-            osc1.start(timeNow);
-            osc2.start(timeNow);
-            noiseNode.start(timeNow);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration + 0.05);
+        }
 
-            osc1.stop(timeNow + soundDuration);
-            osc2.stop(timeNow + soundDuration);
-            noiseNode.stop(timeNow + soundDuration);
+        // Snappy Bandpass Clicky Transient Synthesizer Engine
+        function synthesizeCustomClick(frequency, duration, decay) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+            filter.Q.setValueAtTime(8.0, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration + 0.02);
         }
 
         // -------------------------------------------------------------------------- 
-        //           PHYSICAL & VIRTUAL KEYBOARD PROCESSING ENGINES                  
+        //                    CORE RAW INPUT EVENT LISTENERS AND PROCESSING           
         // -------------------------------------------------------------------------- 
-        const KEY_TRANSLATION_MAP = {
-            "Backquote": { en: "`", th: "ใจ" },
-            "Digit1": { en: "1", th: "ๅ" },
-            "Digit2": { en: "2", th: "ภ" },
-            "Digit3": { en: "3", th: "ถ" },
-            "Digit4": { en: "4", th: "ุ" },
-            "Digit5": { en: "5", th: "ึ" },
-            "Digit6": { en: "6", th: "ุ" },
-            "Digit7": { en: "7", th: "ึ" },
-            "Digit8": { en: "8", th: "ค" },
-            "Digit9": { en: "9", th: "ต" },
-            "Digit0": { en: "0", th: "จ" },
-            "Minus": { en: "-", th: "ข" },
-            "Equal": { en: "=", th: "ช" },
-            "KeyQ": { en: "Q", th: "ๆ" },
-            "KeyW": { en: "W", th: "ไ" },
-            "KeyE": { en: "E", th: "ำ" },
-            "KeyR": { en: "R", th: "พ" },
-            "KeyT": { en: "T", th: "ะ" },
-            "KeyY": { en: "Y", th: "ั" },
-            "KeyU": { en: "U", th: "ี" },
-            "KeyI": { en: "I", th: "ร" },
-            "KeyO": { en: "O", th: "น" },
-            "KeyP": { en: "P", th: "ย" },
-            "BracketLeft": { en: "[", th: "บ" },
-            "BracketRight": { en: "]", th: "ล" },
-            "Backslash": { en: "\\", th: "ฦ" },
-            "KeyA": { en: "A", th: "ฟ" },
-            "KeyS": { en: "S", th: "ห" },
-            "KeyD": { en: "D", th: "ก" },
-            "KeyF": { en: "F", th: "ด" },
-            "KeyG": { en: "G", th: "เ" },
-            "KeyH": { en: "H", th: "้" },
-            "KeyJ": { en: "J", th: "่" },
-            "KeyK": { en: "K", th: "า" },
-            "KeyL": { en: "L", th: "ส" },
-            "Semicolon": { en: ";", th: "ว" },
-            "Quote": { en: "'", th: "ง" },
-            "KeyZ": { en: "Z", th: "ผ" },
-            "KeyX": { en: "X", th: "ป" },
-            "KeyC": { en: "C", th: "แ" },
-            "KeyV": { en: "V", th: "อ" },
-            "KeyB": { en: "B", th: "ิ" },
-            "KeyN": { en: "N", th: "ื" },
-            "KeyM": { en: "M", th: "ท" },
-            "Comma": { en: ",", th: "ม" },
-            "Period": { en: ".", th: "ใ" },
-            "Slash": { en: "/", th: "ฝ" }
+        const keymapFinder = (code) => {
+            const currentLayout = document.getElementById('layoutSelect').value;
+            const db = LAYOUT_DATABASE[currentLayout];
+            if (!db) return null;
+            
+            let found = null;
+            const search = (arr) => {
+                arr.forEach(row => {
+                    row.forEach(key => {
+                        if (key.code === code) found = key;
+                    });
+                });
+            };
+            search(db.alpha);
+            search(db.nav);
+            search(db.numpad);
+            return found;
         };
 
+        // Real Hardware Global Event Catchers
         window.addEventListener('keydown', (e) => {
-            // Prevent standard system events to keep studio responsive
-            if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); }
-            if (e.code === 'Tab') { e.preventDefault(); }
-            if (e.code === 'Backspace' && e.target === document.body) { e.preventDefault(); }
-            if (e.code === 'AltLeft' || e.code === 'AltRight') { e.preventDefault(); }
-
-            processIncomingMatrixEvent(e.code, 'down');
+            // Check if user is trying to bypass tab focus
+            if (e.code === 'Tab') e.preventDefault();
+            simulateKeyInput(e.code, true);
         });
 
         window.addEventListener('keyup', (e) => {
-            processIncomingMatrixEvent(e.code, 'up');
+            simulateKeyInput(e.code, false);
         });
 
-        function processIncomingMatrixEvent(keyCode, state) {
-            const keysMatchingCode = document.querySelectorAll(`.key[data-code="${keyCode}"]`);
-            if (keysMatchingCode.length === 0) return;
+        function simulateKeyInput(code, isPressed) {
+            const activeSwitch = document.getElementById('switchSelect').value;
+            const targetKeycap = document.querySelector(`[data-code="${code}"]`);
+            
+            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
+            const translation = UI_LOCALIZATION_DICTIONARY[currentLang];
 
-            const audioType = document.getElementById('switchSelect').value;
-
-            if (state === 'down') {
-                const timeNow = performance.now();
+            if (isPressed) {
+                if (activeKeys.has(code)) return; // Prevent raw OS repeating signal trigger
                 
-                // 1. Double Type & Switch Chatter Diagnosis System
-                if (keyLastPressedTime[keyCode]) {
-                    const diff = timeNow - keyLastPressedTime[keyCode];
-                    if (diff < doubleTypeThreshold && diff > 1) {
-                        diagChatter.innerText = `BOUNCE ON [${keyCode}]!`;
-                        chatterBox.style.background = 'rgba(255, 0, 85, 0.25)';
-                        setTimeout(() => {
-                            diagChatter.innerText = 'CLEAR';
-                            chatterBox.style.background = 'rgba(0,0,0,0.2)';
-                        }, 2500);
-                    }
+                activeKeys.add(code);
+                
+                // Track Unique Keys Pressed count
+                if (!testedKeys.has(code) && !code.startsWith('Spacer') && keymapFinder(code)) {
+                    testedKeys.add(code);
                 }
-                keyLastPressedTime[keyCode] = timeNow;
 
-                // 2. Latency & Polling Rate Estimator
+                // Play Audio
+                playHardwareSwitchSound(activeSwitch);
+
+                // UI feedback
+                if (targetKeycap) {
+                    targetKeycap.classList.add('active');
+                    targetKeycap.classList.add('tested');
+                }
+
+                // Hardware Latency Processing
+                const now = performance.now();
                 if (lastInputTime > 0) {
-                    const latency = timeNow - lastInputTime;
-                    diagLatency.innerText = `${latency.toFixed(2)} ms`;
-                    inputTimestamps.push(timeNow);
-                    if (inputTimestamps.length > 10) inputTimestamps.shift();
+                    const diff = now - lastInputTime;
+                    inputTimestamps.push(diff);
+                    if (inputTimestamps.length > 50) inputTimestamps.shift();
                     
-                    if (inputTimestamps.length > 1) {
-                        let totalDiff = 0;
-                        for (let i = 1; i < inputTimestamps.length; i++) {
-                            totalDiff += (inputTimestamps[i] - inputTimestamps[i-1]);
-                        }
-                        const avg = totalDiff / (inputTimestamps.length - 1);
-                        const rate = Math.round(1000 / avg);
-                        diagPolling.innerText = `${rate} Hz`;
+                    const avgLatency = inputTimestamps.reduce((a, b) => a + b, 0) / inputTimestamps.length;
+                    diagLatency.innerText = `${avgLatency.toFixed(2)} ms`;
+                    
+                    const estPolling = Math.min(1000, Math.round(1000 / avgLatency));
+                    diagPolling.innerText = `${estPolling} Hz`;
+                }
+                
+                // Chatter Double Type Analyzer
+                if (keyLastPressedTime[code]) {
+                    const chatterTime = now - keyLastPressedTime[code];
+                    if (chatterTime < doubleTypeThreshold) {
+                        diagChatter.innerText = `CHATTER DETECTED (${chatterTime.toFixed(1)}ms)`;
+                        chatterBox.style.background = "rgba(255, 0, 85, 0.25)";
+                        chatterBox.style.borderColor = "#ff0055";
+                    } else {
+                        diagChatter.innerText = "CLEAR";
+                        chatterBox.style.background = "rgba(0,0,0,0.2)";
+                        chatterBox.style.borderColor = "var(--glass-border)";
                     }
                 }
-                lastInputTime = timeNow;
+                keyLastPressedTime[code] = now;
+                lastInputTime = now;
 
-                // 3. Typing CPS Speed Analysis Engine
-                typingTimestamps.push(timeNow);
-                const oneSecAgo = timeNow - 1000;
-                typingTimestamps = typingTimestamps.filter(t => t > oneSecAgo);
-                diagCps.innerText = `${typingTimestamps.length.toFixed(1)} /s`;
+                // CPS Calculator Logs
+                typingTimestamps.push(now);
+                updateKeyboardCps();
 
-                // 4. Special Spacebar Analytics Tracker
-                if (keyCode === 'Space') {
+                // Spacebar Counter Dedicated
+                if (code === 'Space') {
                     spaceCount++;
                     spaceCounter.innerText = spaceCount;
                 }
 
-                // Play custom audio synthesize profile
-                if (!activeKeys.has(keyCode)) {
-                    runAudioSynthesis(audioType);
-                }
-
-                // Update visual nodes and tracking sets
-                activeKeys.add(keyCode);
-                testedKeys.add(keyCode);
-
-                keysMatchingCode.forEach(el => {
-                    el.classList.add('active');
-                    el.classList.add('tested');
-                });
-
-                // Update Dashboard Metrics
+                // Update Dashboard Metrics Counters
                 mPressed.innerText = testedKeys.size;
-                mLastKey.innerText = keyCode;
+                mRemaining.innerText = Math.max(0, totalUniqueKeys - testedKeys.size);
                 
-                const remaining = Math.max(0, totalUniqueKeys - testedKeys.size);
-                mRemaining.innerText = remaining;
-
                 if (activeKeys.size > maxNkroDepth) {
                     maxNkroDepth = activeKeys.size;
                     mNkro.innerText = maxNkroDepth;
                 }
 
-                // Add operational Stream Logging Node
-                appendLogToStream(keyCode);
+                // Get Legends for TH/EN
+                const keyInfo = keymapFinder(code);
+                let labelText = code;
+                if (keyInfo) {
+                    labelText = `${keyInfo.en} (${keyInfo.th})`;
+                }
+                mLastKey.innerText = labelText;
 
-            } else if (state === 'up') {
-                activeKeys.delete(keyCode);
-                keysMatchingCode.forEach(el => el.classList.remove('active'));
+                // Logging Live Input Stream Record with dual-languages
+                logInputToStream(code, labelText);
+
+            } else {
+                // Key Released
+                activeKeys.delete(code);
+                if (targetKeycap) {
+                    targetKeycap.classList.remove('active');
+                }
             }
         }
 
-        // Mouse click pointer bindings for visual/audio actions
-        function bindKeyPointerEvents() {
-            const allKeys = document.querySelectorAll('.key[data-code]');
-            allKeys.forEach(keyNode => {
-                const code = keyNode.getAttribute('data-code');
-                if (code.startsWith('Spacer')) return;
-
-                // Mouse Drag Down & Up Processing
-                keyNode.addEventListener('mousedown', (e) => {
-                    e.preventDefault();
-                    processIncomingMatrixEvent(code, 'down');
-                });
-                
-                keyNode.addEventListener('mouseup', (e) => {
-                    e.preventDefault();
-                    processIncomingMatrixEvent(code, 'up');
-                });
-
-                keyNode.addEventListener('mouseleave', (e) => {
-                    if (activeKeys.has(code)) {
-                        processIncomingMatrixEvent(code, 'up');
-                    }
-                });
-
-                // Mobile Touch support bindings
-                keyNode.addEventListener('touchstart', (e) => {
-                    e.preventDefault();
-                    processIncomingMatrixEvent(code, 'down');
-                });
-
-                keyNode.addEventListener('touchend', (e) => {
-                    e.preventDefault();
-                    processIncomingMatrixEvent(code, 'up');
-                });
-            });
-        }
-
-        // Live Log stream writer
-        function appendLogToStream(keyCode) {
-            const rowItem = document.createElement('div');
-            rowItem.className = 'history-item';
+        // Live Operational Streaming Logger Function
+        function logInputToStream(code, labelText) {
+            const date = new Date();
+            const stamp = date.toTimeString().split(' ')[0] + '.' + String(date.getMilliseconds()).padStart(3, '0');
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
             
             const spanCode = document.createElement('span');
             spanCode.className = 'code';
-            
-            // Localized Key name displays
-            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
-            let keyRepresentation = keyCode;
-            if (KEY_TRANSLATION_MAP[keyCode]) {
-                keyRepresentation = KEY_TRANSLATION_MAP[keyCode][currentLang] || keyCode;
-            }
-
-            spanCode.innerText = `[${keyRepresentation}]`;
+            spanCode.innerText = `[${code}] -> ${labelText}`;
+            historyItem.appendChild(spanCode);
 
             const spanTime = document.createElement('span');
             spanTime.className = 'time';
-            const now = new Date();
-            spanTime.innerText = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${(now.getMilliseconds() / 10).toFixed(0).padStart(2, '0')}`;
+            spanTime.innerText = stamp;
+            historyItem.appendChild(spanTime);
 
-            rowItem.appendChild(spanCode);
-            rowItem.appendChild(spanTime);
-
-            historyStream.insertBefore(rowItem, historyStream.firstChild);
-
-            // Keep memory footprint lightweight
+            historyStream.insertBefore(historyItem, historyStream.firstChild);
+            
+            // Limit stream log list length size
             if (historyStream.children.length > 50) {
                 historyStream.removeChild(historyStream.lastChild);
             }
         }
 
-        // High-speed Dedicated Mouse CPS Engine
-        const mouseClickArea = document.getElementById('mouseClickArea');
-        mouseClickArea.addEventListener('mousedown', (e) => {
+        // Active CPS Computing Algorithm
+        function updateKeyboardCps() {
+            const now = performance.now();
+            typingTimestamps = typingTimestamps.filter(t => now - t < 1000);
+            diagCps.innerText = `${typingTimestamps.length.toFixed(1)} /s`;
+        }
+        setInterval(updateKeyboardCps, 200);
+
+        // -------------------------------------------------------------------------- 
+        //           MOUSE CPS PERFORMANCE COUNTER SYSTEM                            
+        // -------------------------------------------------------------------------- 
+        const mouseArea = document.getElementById('mouseClickArea');
+        mouseArea.addEventListener('mousedown', (e) => {
             e.preventDefault();
+            const now = performance.now();
+            mouseClickTimestamps.push(now);
+            updateMouseCps();
             
-            const audioType = document.getElementById('switchSelect').value;
-            runAudioSynthesis(audioType);
+            // Minimalist procedural synthesizer click sound feedback
+            playHardwareSwitchSound('creamy-linear');
+        });
 
-            const timeNow = performance.now();
-            mouseClickTimestamps.push(timeNow);
-
-            const oneSecAgo = timeNow - 1000;
-            mouseClickTimestamps = mouseClickTimestamps.filter(t => t > oneSecAgo);
-
+        function updateMouseCps() {
+            const now = performance.now();
+            mouseClickTimestamps = mouseClickTimestamps.filter(t => now - t < 1000);
             const currentCps = mouseClickTimestamps.length;
             if (currentCps > maxMouseCps) {
                 maxMouseCps = currentCps;
                 mouseCpsDisplay.innerText = maxMouseCps.toFixed(1);
             }
+        }
+        setInterval(updateMouseCps, 200);
 
-            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
-            mouseClickArea.innerText = currentLang === 'th' ? `ความเร็วอินพุต: ${currentCps} CPS` : `Current click rate: ${currentCps} CPS`;
+        // -------------------------------------------------------------------------- 
+        //           DYNAMIC MODAL SYSTEMS AND DUAL TRANSLATION ENGINE               
+        // -------------------------------------------------------------------------- 
+        function openTranslationModal() {
+            document.getElementById('translationModal').classList.add('open');
+        }
 
-            mouseClickArea.style.borderColor = 'var(--key-text)';
-            setTimeout(() => {
-                mouseClickArea.style.borderColor = 'var(--glass-border)';
-            }, 100);
-        });
+        function closeTranslationModal() {
+            document.getElementById('translationModal').classList.remove('open');
+        }
 
-        // 🧹 Wipe matrix state clean
+        function executeWebTranslation(lang) {
+            document.documentElement.setAttribute('data-lang', lang);
+            closeTranslationModal();
+
+            const dictionary = UI_LOCALIZATION_DICTIONARY[lang];
+            if (!dictionary) return;
+
+            // Apply text translations to DOM Elements ID Match
+            document.getElementById('uiHeader').innerHTML = dictionary.title;
+            document.getElementById('lblPressed').innerText = dictionary.lblPressed;
+            document.getElementById('lblLastKey').innerText = dictionary.lblLastKey;
+            document.getElementById('lblRemaining').innerText = dictionary.lblRemaining;
+            document.getElementById('lblNkro').innerText = dictionary.lblNkro;
+            document.getElementById('lblDiagTitle').innerText = dictionary.lblDiagTitle;
+            document.getElementById('lblLatency').innerText = dictionary.lblLatency;
+            document.getElementById('lblPolling').innerText = dictionary.lblPolling;
+            document.getElementById('lblChatter').innerText = dictionary.lblChatter;
+            document.getElementById('lblCps').innerText = dictionary.lblCps;
+            document.getElementById('lblPerfCounters').innerText = dictionary.lblPerfCounters;
+            document.getElementById('lblSpaceCounter').innerText = dictionary.lblSpaceCounter;
+            document.getElementById('lblMouseCps').innerText = dictionary.lblMouseCps;
+            document.getElementById('lblKeyStream').innerText = dictionary.lblKeyStream;
+            document.getElementById('mouseClickArea').innerText = dictionary.mouseZone;
+            document.getElementById('uiResetBtn').innerText = dictionary.btnReset;
+            document.getElementById('drawerResetBtn').innerText = dictionary.btnReset;
+            document.getElementById('modalTitle').innerText = dictionary.modalTitle;
+            document.getElementById('modalDesc').innerText = dictionary.modalDesc;
+            document.getElementById('lblDrawerTitle').innerText = dictionary.drawerTitle;
+
+            // Update Control Bar View State Buttons
+            if (is3DMode) {
+                viewEngineBtn.innerText = dictionary.motion3d;
+                document.getElementById('drawerViewEngineBtn').innerText = dictionary.motion3d;
+            } else {
+                viewEngineBtn.innerText = dictionary.tactical2d;
+                document.getElementById('drawerViewEngineBtn').innerText = dictionary.tactical2d;
+            }
+
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                themeBtn.innerText = dictionary.lightMode;
+                document.getElementById('drawerThemeBtn').innerText = dictionary.lightMode;
+            } else {
+                themeBtn.innerText = dictionary.nightMode;
+                document.getElementById('drawerThemeBtn').innerText = dictionary.nightMode;
+            }
+            
+            // Re-render layout labels
+            changeKeyboardLayout();
+        }
+
+        // Global Reset Master Function
         function resetAllEngines() {
             testedKeys.clear();
             activeKeys.clear();
             maxNkroDepth = 0;
             spaceCount = 0;
-            maxMouseCps = 0.0;
-            keyLastPressedTime = {};
+            maxMouseCps = 0;
             inputTimestamps = [];
             typingTimestamps = [];
             mouseClickTimestamps = [];
+            keyLastPressedTime = {};
             lastInputTime = 0;
-
-            const allKeys = document.querySelectorAll('.key');
-            allKeys.forEach(el => {
-                el.classList.remove('active');
-                el.classList.remove('tested');
-            });
 
             mPressed.innerText = "0";
             mLastKey.innerText = "-";
-            mRemaining.innerText = totalUniqueKeys;
             mNkro.innerText = "0";
             spaceCounter.innerText = "0";
             mouseCpsDisplay.innerText = "0.0";
-
             diagLatency.innerText = "0.00 ms";
             diagPolling.innerText = "0 Hz";
+            diagChatter.innerText = "CLEAR";
+            chatterBox.style.background = "rgba(0,0,0,0.2)";
+            chatterBox.style.borderColor = "var(--glass-border)";
             diagCps.innerText = "0.0 /s";
-
-            const currentLang = document.documentElement.getAttribute('data-lang') || 'th';
-            mouseClickArea.innerText = UI_LOCALIZATION_DICTIONARY[currentLang].mouseZone;
-
             historyStream.innerHTML = '';
+
+            changeKeyboardLayout();
+            toggleMobileDrawer(); // Close mobile drawer if active
         }
 
-        // Initialize Keyboard engine on DOM ready
+        // -------------------------------------------------------------------------- 
+        //                      INITIAL WORKSPACE BOOTSTRAPPING                      
+        // -------------------------------------------------------------------------- 
         window.addEventListener('DOMContentLoaded', () => {
+            // Injects Compact 60% layout to start screen session
             changeKeyboardLayout();
-            executeWebTranslation('th'); // Default localized platform language
+            
+            // Run global translations for initial state "Thai"
+            executeWebTranslation('th');
         });
+
     </script>
 </body>
 </html>
